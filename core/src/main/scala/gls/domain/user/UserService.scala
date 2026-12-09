@@ -18,6 +18,8 @@ trait UserService {
 
   def getSelf[Role <: UserRole.Basic](using userCtx: UserCtx[Role]): User
 
+  def setOwnAddress(userId: UserId, newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit
+
 }
 
 object UserService {
@@ -52,7 +54,7 @@ private[user] class LiveUserService(
     val id = idGenerator.generate()
     val _ = clock.now()
     val hashedPassword = passwordHasher.hashPassword(password)
-    val user = User(id, email, hashedPassword, UserRole.Basic())
+    val user = User(id, email, hashedPassword, None, UserRole.Basic())
     
     check(repo.getByEmail(email).isEmpty, EmailIsAlreadyInUseError())
     check(repo.isInvitationValid(invitation), InvalidInvitationError())
@@ -87,7 +89,12 @@ private[user] class LiveUserService(
       case Some(user) =>
         user
     }
+  }
 
+  override def setOwnAddress(userId: UserId, newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit = {
+    checkInvariant(ctx.userId == userId, BasicUserCantSetAddressOfOthersError(ctx.userId, userId))
+    
+    repo.setAddress(userId, newAddress)
   }
 
 }

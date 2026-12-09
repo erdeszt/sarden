@@ -8,6 +8,7 @@ private[user] trait UserRepo {
   def getById(id: UserId): Option[User]
   def isInvitationValid(invitation: Invitation): Boolean
   def useInvitation(invitation: Invitation): Unit
+  def setAddress(userId: UserId, newAddress: Address): Unit
 }
 
 private[user] class InMemoryUserRepo extends UserRepo {
@@ -36,6 +37,10 @@ private[user] class InMemoryUserRepo extends UserRepo {
     ()
   }
 
+  override def setAddress(userId: UserId, newAddress: Address): Unit = {
+    repo.updateById(userId)(_.copy(address = Some(newAddress)))
+  }
+
 }
 
 // TODO: Move
@@ -53,6 +58,14 @@ class GenericInMemoryRepo[Entity, Id](getId: Entity => Id) {
 
   def query(matcher: Entity => Boolean): Vector[Entity] = {
     store.filter { (_, entity) => matcher(entity) }.values.toVector
+  }
+  
+  def updateById(id: Id)(update: Entity => Entity): Unit = {
+    val _ = store.updateWith(id) {
+      case None => throw new RuntimeException(s"Entity is missing for update: ${id}")
+      case Some(entity) => Some(update(entity))
+    }
+    ()
   }
 
 }

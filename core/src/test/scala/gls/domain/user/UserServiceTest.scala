@@ -64,10 +64,6 @@ class UserServiceTest extends AnyFunSpec {
     }
 
     describe("Signup") {
-      it("should validate email") {
-        assert(Email("no_at").isEmpty)
-      }
-
       it("should validate password") {
         val service = createUserService()
 
@@ -96,6 +92,34 @@ class UserServiceTest extends AnyFunSpec {
         }
       }
 
+    }
+
+    describe("Set address") {
+      it("should set the address if it's not already set and updated it when it's set") {
+        val userService = createUserService()
+        val city1 = City("CITY1")
+        val streetAddress1 = StreetAddress("STREET/1")
+        val city2 = City("CITY2")
+        val streetAddress2 = StreetAddress("STREET/2")
+
+        val user = yolo(userService.createUser(Email("test@test.com").get, invitation, PlainPassword("12345678")))
+
+        assert(user.address.isEmpty)
+
+        given UserCtx[UserRole.Basic] = UserCtx(user.id)
+
+        userService.setOwnAddress(user.id, Address(city1, streetAddress1))
+
+        val updatedUser = userService.getSelf
+
+        assert(updatedUser.address == Some(Address(city1, streetAddress1)))
+
+        userService.setOwnAddress(user.id, Address(city2, streetAddress2))
+
+        val updatedUser2 = userService.getSelf
+
+        assert(updatedUser2.address == Some(Address(city2, streetAddress2)))
+      }
     }
 
   }

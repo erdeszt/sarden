@@ -1,0 +1,38 @@
+{{#partial "content"}}
+
+    <main class="wrap section--tight">
+
+        <nav class="label" aria-label="Breadcrumb" style="margin-bottom:var(--s-4)">
+            <a href="/">User</a> / <span>Profile</span>
+        </nav>
+
+        <article class="band">
+
+            {{#if formErrors}}
+                <h3 class="spaced">Failed to update address:</h3>
+            {{/if}}
+
+            {{#each formErrors}}
+                <h3>{{this}}</h3>
+            {{/each}}
+
+            <form action="/user/set-address" method="POST" class="grid">
+                <div class="field">
+                    <label for="city">City:</label>
+                    <input type="text" id="city" name="city" class="input" required placeholder="BigCity">
+                </div>
+                <div class="field">
+                    <label for="street_address">Street and address:</label>
+                    <input type="text" id="street_address" name="street_address" class="input" required
+                           placeholder="MainStreet 1">
+                </div>
+                <button type="submit" class="btn btn--ochre">Update address</button>
+            </form>
+
+        </article>
+
+    </main>
+
+{{/partial}}
+
+{{>layout}}

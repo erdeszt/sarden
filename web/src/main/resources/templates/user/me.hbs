@@ -3,10 +3,30 @@
     <main class="wrap section--tight">
 
         <nav class="label" aria-label="Breadcrumb" style="margin-bottom:var(--s-4)">
-            <a href="index.html">User</a> / <span>Profile</span>
+            <a href="/">User</a> / <span>Profile</span>
         </nav>
 
-        <h3>Hi! I'm {{userId}} from {{email}}</h3>
+        <article class="band">
+            <h2>My profile</h2>
+            <p><em>{{email}}</em></p>
+            <p class="spaced">
+                <a href="/user/change-password" class="btn btn--ochre btn--sm">Change password</a>
+            </p>
+            <h3>Shipping address:</h3>
+            <p>
+                City: <em>{{address.city}}</em>
+            </p>
+            <p>
+                Street and house number: <em>{{address.streetAddress}}</em>
+            </p>
+            <p class="spaced">
+                <a href="/user/set-address" class="btn btn--ochre btn--sm">Update address</a>
+            </p>
+            <p>
+                <a href="/user/logout" class="btn btn--ochre btn--sm">Logout</a>
+            </p>
+
+        </article>
 
     </main>
 

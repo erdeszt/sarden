@@ -3,8 +3,8 @@ package gls.controllers
 import scala.language.experimental.saferExceptions
 
 import io.vertx.core.{Handler, Vertx}
-import io.vertx.ext.web.Router
 import io.vertx.ext.web.handler.BodyHandler
+import io.vertx.ext.web.{Router, RoutingContext}
 
 import gls.*
 import gls.domain.user.*
@@ -28,7 +28,8 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       .post("/login")
       .handler(BodyHandler.create())
       .handler(auth.loggedInRedirectHandler)
-      .handler { implicit context =>
+      .handler { context =>
+        given RoutingContext = context
         val rawEmail = context.request().getFormAttribute("email")
         val rawPassword = context.request().getFormAttribute("password")
 
@@ -67,9 +68,10 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       .post("/signup")
       .handler(BodyHandler.create())
       .handler(auth.loggedInRedirectHandler)
-      .handler { implicit context =>
+      .handler { context =>
+        given RoutingContext = context
         val rawEmail = context.request().getFormAttribute("email")
-        val invitation = context.request.getFormAttribute("invitation")
+        val invitation = context.request().getFormAttribute("invitation")
         val rawPassword = context.request().getFormAttribute("password")
         val rawRepeatPassword =
           context.request().getFormAttribute("repeat_password")
@@ -141,23 +143,69 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       }
 
     val _ = auth.route[UserRole.Basic](_.get("/me")) { (_, userCtx) ?=>
-      val me = userService.getSelf(using userCtx)
+      val me = userService.getSelf
 
       respond(
         templates.render(
           "user/me",
-          MeVM(me.id.unwrap.toString, me.email.unwrap),
+          MeVM.fromUser(me),
         ),
       )
     }
 
+    val _ = auth.route[UserRole.Basic](_.get("/set-address")) { (_, userCtx) ?=>
+      val me = userService.getSelf
+
+      respond(
+        templates.render(
+          "user/set-address",
+          SetAddressVM(
+            Array.empty,
+            AddressVM.fromAddress(me.address),
+          ),
+        ),
+      )
+    }
+
+    val _ = auth.route[UserRole.Basic](_.post("/set-address").handler(BodyHandler.create())) { (context, userCtx) ?=>
+      val me = userService.getSelf
+      val rawCity = context.request().getFormAttribute("city")
+      val rawStreetAddress = context.request().getFormAttribute("street_address")
+
+      if (rawCity == null || rawCity.trim.isEmpty) {
+        respond(
+          templates.render(
+            "user/set-address",
+            SetAddressVM(
+              Array("City is empty"),
+              AddressVM.fromAddress(me.address),
+            ),
+          ),
+        )
+      } else if (rawStreetAddress == null || rawStreetAddress.trim.isEmpty) {
+        respond(
+          templates.render(
+            "user/set-address",
+            SetAddressVM(
+              Array("Street and address is empty"),
+              AddressVM.fromAddress(me.address),
+            ),
+          ),
+        )
+      } else {
+        userService.setOwnAddress(userCtx.userId, Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
+
+        redirect(route("me"))
+      }
+    }
+
     val _ = auth.route[UserRole.Admin](_.get("/admin")) { (_, userCtx) ?=>
-      val me = userService.getSelf(using userCtx)
+      val me = userService.getSelf
 
       respond(
         templates.render(
           "user/me",
-          MeVM(s"${me.id.unwrap}[Admin]", me.email.unwrap),
+          MeVM(s"${me.id.unwrap}[Admin]", me.email.unwrap, AddressVM("Herend", "Tulipan 1/A")),
         ),
       )
     }
@@ -169,4 +217,21 @@ class UserController(private val routePrefix: String) extends BaseController(rou
 
 case class SignupVM(formErrors: Array[String])
 case class LoginVM(formErrors: Array[String])
-case class MeVM(userId: String, email: String)
+case class MeVM(userId: String, email: String, address: AddressVM)
+case class AddressVM(city: String, streetAddress: String)
+case class SetAddressVM(formErrors: Array[String], address: AddressVM)
+
+object MeVM {
+  def fromUser(user: User): MeVM = {
+    MeVM(user.id.unwrap.toString, user.email.unwrap, AddressVM.fromAddress(user.address))
+  }
+}
+
+object AddressVM {
+  def fromAddress(address: Option[Address]): AddressVM = {
+    AddressVM(
+      address.map(_.city.unwrap).getOrElse(""),
+      address.map(_.streetAddress.unwrap).getOrElse(""),
+    )
+  }
+}

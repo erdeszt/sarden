@@ -9,6 +9,7 @@ case class User(
     id: UserId,
     email: Email,
     password: HashedPassword,
+    address: Option[Address],
     role: UserRole,
 )
 
@@ -46,3 +47,11 @@ object UserRole {
 }
 
 case class UserCtx[Role <: UserRole](userId: UserId)
+
+opaque type City = String
+object City extends Newtype[City, String]
+
+opaque type StreetAddress = String
+object StreetAddress extends Newtype[StreetAddress, String]
+
+case class Address(city: City, streetAddress: StreetAddress)

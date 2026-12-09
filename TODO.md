@@ -1,12 +1,12 @@
 * Functionality:
     * Tx
     * User:
-        * Set address
-        * Subscribe to newsletter
+        * Change password
     * Shop:
         * Remove from cart
         * Checkout
         * View orders
+        * Cancel order
     * Admin:
         * Add product
         * Manage orders
@@ -28,6 +28,7 @@
 
 * V2:
     * Favorite products
+    * Subscribe to newsletter
     * Promotions
     * Recommended pairs
     * Content

@@ -8,8 +8,9 @@ trait UserService {
 
   def createUser(
       email: Email,
+      invitation: Invitation,
       password: PlainPassword,
-  ): User throws WeakPasswordError
+  ): User throws WeakPasswordError | InvalidInvitationError | EmailIsAlreadyInUseError
 
   def getByCredentials(email: Email, password: PlainPassword): Option[User]
 
@@ -43,16 +44,21 @@ private[user] class LiveUserService(
 
   override def createUser(
       email: Email,
+      invitation: Invitation,
       password: PlainPassword,
-  ): User throws WeakPasswordError = {
+  ): User throws WeakPasswordError | InvalidInvitationError | EmailIsAlreadyInUseError = {
     check(password.unwrap.length >= 8, WeakPasswordError())
 
     val id = idGenerator.generate()
     val _ = clock.now()
     val hashedPassword = passwordHasher.hashPassword(password)
     val user = User(id, email, hashedPassword, UserRole.Basic())
-
+    
+    check(repo.getByEmail(email).isEmpty, EmailIsAlreadyInUseError())
+    check(repo.isInvitationValid(invitation), InvalidInvitationError())
+    
     repo.create(user)
+    repo.useInvitation(invitation)
 
     user
   }

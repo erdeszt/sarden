@@ -18,20 +18,22 @@ class UserServiceTest extends AnyFunSpec {
 
   describe("UserService") {
 
+    val invitation = Invitation("1234")
+
+    it("should login after creating a user") {
+      val service = createUserService()
+      val email = Email("ok@ok").get
+      val password = PlainPassword("validpassword")
+      val user = yolo(service.createUser(email, invitation, password))
+
+      val loggedInUser = service.getByCredentials(email, password)
+
+      val _ = assert(loggedInUser.isDefined)
+      val _ = assert(loggedInUser.exists(_.email == user.email))
+      assert(loggedInUser.exists(_.password == user.password))
+    }
+
     describe("Login") {
-
-      it("should login after creating a user") {
-        val service = createUserService()
-        val email = Email("ok@ok").get
-        val password = PlainPassword("validpassword")
-        val user = yolo(service.createUser(email, password))
-
-        val loggedInUser = service.getByCredentials(email, password)
-
-        val _ = assert(loggedInUser.isDefined)
-        val _ = assert(loggedInUser.exists(_.email == user.email))
-        assert(loggedInUser.exists(_.password == user.password))
-      }
 
       it("should prevent login for non existing accounts") {
         val service = createUserService()
@@ -48,6 +50,7 @@ class UserServiceTest extends AnyFunSpec {
         val user = yolo(
           service.createUser(
             Email("test@test.test").get,
+            invitation,
             PlainPassword("validpassword"),
           ),
         )
@@ -62,18 +65,34 @@ class UserServiceTest extends AnyFunSpec {
 
     describe("Signup") {
       it("should validate email") {
-        val service = createUserService()
-
-        expect[EmailFormatError] {
-          service.createUser(Email("no_at").get, PlainPassword("validpassword"))
-        }
+        assert(Email("no_at").isEmpty)
       }
 
       it("should validate password") {
         val service = createUserService()
 
         expect[WeakPasswordError] {
-          service.createUser(Email("test@test.test").get, PlainPassword("short"))
+          service.createUser(Email("test@test.test").get, invitation, PlainPassword("short"))
+        }
+      }
+
+      it("should validate invitation") {
+        val service = createUserService()
+
+        expect[InvalidInvitationError] {
+          service.createUser(Email("test@test.test").get, Invitation(""), PlainPassword("12345678"))
+        }
+      }
+
+      it("should validate that email is unique") {
+        val service = createUserService()
+        val email = Email("test@test.test").get
+        val password = PlainPassword("12345678")
+
+        val _ = yolo(service.createUser(email, invitation, password))
+
+        expect[EmailIsAlreadyInUseError] {
+          service.createUser(email, invitation, password)
         }
       }
 

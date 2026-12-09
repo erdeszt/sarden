@@ -69,6 +69,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       .handler(auth.loggedInRedirectHandler)
       .handler { implicit context =>
         val rawEmail = context.request().getFormAttribute("email")
+        val invitation = context.request.getFormAttribute("invitation")
         val rawPassword = context.request().getFormAttribute("password")
         val rawRepeatPassword =
           context.request().getFormAttribute("repeat_password")
@@ -94,6 +95,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
               try {
                 val user = userService.createUser(
                   email,
+                  Invitation(invitation),
                   PlainPassword(rawPassword),
                 )
 
@@ -114,6 +116,22 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                     templates.render(
                       "user/signup",
                       SignupVM(Array("Password is too weak")),
+                    ),
+                    statusCode = 400,
+                  )
+                case _: InvalidInvitationError =>
+                  respond(
+                    templates.render(
+                      "user/signup",
+                      SignupVM(Array("Invalid invitation")),
+                    ),
+                    statusCode = 400,
+                  )
+                case _: EmailIsAlreadyInUseError =>
+                  respond(
+                    templates.render(
+                      "user/signup",
+                      SignupVM(Array("Email is already in use")),
                     ),
                     statusCode = 400,
                   )

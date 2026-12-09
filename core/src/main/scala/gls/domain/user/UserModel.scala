@@ -15,6 +15,9 @@ case class User(
 opaque type UserId = Ulid
 object UserId extends Newtype[UserId, Ulid]
 
+opaque type Invitation = String
+object Invitation extends Newtype[Invitation, String]
+
 opaque type Email = String
 object Email extends NewtypeUnwrap[Email, String] {
   def apply(raw: String): Option[Email] = {

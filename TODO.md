@@ -1,4 +1,8 @@
 * Functionality:
+    * Tx
+    * User:
+        * Set address
+        * Subscribe to newsletter
     * Shop:
         * Remove from cart
         * Checkout

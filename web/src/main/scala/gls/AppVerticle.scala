@@ -10,7 +10,7 @@ import io.vertx.ext.web.sstore.LocalSessionStore
 import org.slf4j.LoggerFactory
 
 import gls.controllers.*
-import gls.domain.user.Email
+import gls.domain.user.*
 
 class AppRouter(
     vertx: Vertx,
@@ -73,6 +73,7 @@ class AppVerticle(config: AppConfig) extends VerticleBase {
         val _ =
           services.user.createUser(
             Email("dev@dev").getOrElse(throw RuntimeException("Invalid email")),
+            Invitation("1234"),
             PlainPassword("devdevdev"),
           )
       } catch {

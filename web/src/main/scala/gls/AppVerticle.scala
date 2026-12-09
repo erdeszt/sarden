@@ -72,8 +72,8 @@ class AppVerticle(config: AppConfig) extends VerticleBase {
       try {
         val _ =
           services.user.createUser(
-            Email("asd@asd").getOrElse(throw RuntimeException("Invalid email")),
-            PlainPassword("12345678"),
+            Email("dev@dev").getOrElse(throw RuntimeException("Invalid email")),
+            PlainPassword("devdevdev"),
           )
       } catch {
         case error: Exception =>

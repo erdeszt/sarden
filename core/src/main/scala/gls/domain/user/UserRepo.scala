@@ -1,5 +1,7 @@
 package gls.domain.user
 
+import gls.HashedPassword
+
 import scala.collection.concurrent.TrieMap
 
 private[user] trait UserRepo {
@@ -9,6 +11,7 @@ private[user] trait UserRepo {
   def isInvitationValid(invitation: Invitation): Boolean
   def useInvitation(invitation: Invitation): Unit
   def setAddress(userId: UserId, newAddress: Address): Unit
+  def setPassword(userId: UserId, newPassword: HashedPassword): Unit
 }
 
 private[user] class InMemoryUserRepo extends UserRepo {
@@ -39,6 +42,10 @@ private[user] class InMemoryUserRepo extends UserRepo {
 
   override def setAddress(userId: UserId, newAddress: Address): Unit = {
     repo.updateById(userId)(_.copy(address = Some(newAddress)))
+  }
+
+  override def setPassword(userId: UserId, newPassword: HashedPassword): Unit = {
+    repo.updateById(userId)(_.copy(password = newPassword))
   }
 
 }

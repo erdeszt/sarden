@@ -18,7 +18,11 @@ trait UserService {
 
   def getSelf[Role <: UserRole.Basic](using userCtx: UserCtx[Role]): User
 
-  def setOwnAddress(userId: UserId, newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit
+  def setOwnAddress(newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit
+
+  def setOwnPassword(currentPassword: PlainPassword, newPassword: PlainPassword)(using
+      ctx: UserCtx[UserRole.Basic],
+  ): Unit throws WeakPasswordError | InvalidPasswordError
 
 }
 
@@ -55,10 +59,10 @@ private[user] class LiveUserService(
     val _ = clock.now()
     val hashedPassword = passwordHasher.hashPassword(password)
     val user = User(id, email, hashedPassword, None, UserRole.Basic())
-    
-    check(repo.getByEmail(email).isEmpty, EmailIsAlreadyInUseError())
-    check(repo.isInvitationValid(invitation), InvalidInvitationError())
-    
+
+    check(repo.getByEmail(email).isEmpty, EmailIsAlreadyInUseError(email))
+    check(repo.isInvitationValid(invitation), InvalidInvitationError(invitation))
+
     repo.create(user)
     repo.useInvitation(invitation)
 
@@ -91,10 +95,20 @@ private[user] class LiveUserService(
     }
   }
 
-  override def setOwnAddress(userId: UserId, newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit = {
-    checkInvariant(ctx.userId == userId, BasicUserCantSetAddressOfOthersError(ctx.userId, userId))
-    
-    repo.setAddress(userId, newAddress)
+  override def setOwnAddress(newAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit = {
+    repo.setAddress(ctx.userId, newAddress)
+  }
+
+  override def setOwnPassword(currentPassword: PlainPassword, newPassword: PlainPassword)(using
+      ctx: UserCtx[UserRole.Basic],
+  ): Unit throws WeakPasswordError | InvalidPasswordError = {
+    check(newPassword.unwrap.length >= 8, WeakPasswordError())
+
+    val self = getSelf
+
+    check(passwordHasher.isPasswordHashMatching(self.password, currentPassword), InvalidPasswordError(ctx.userId))
+
+    repo.setPassword(ctx.userId, passwordHasher.hashPassword(newPassword))
   }
 
 }

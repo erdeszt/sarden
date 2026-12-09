@@ -7,9 +7,3 @@ def check[Error <: Exception](condition: Boolean, error: Error): Unit throws Err
     throw error
   }
 }
-
-def checkInvariant[Error <: RuntimeException](condition: Boolean, error: Error): Unit = {
-  if (!condition) {
-    throw error
-  }
-}

@@ -48,9 +48,11 @@ object UserRole {
 
 case class UserCtx[Role <: UserRole](userId: UserId)
 
+// TODO: Non empty string
 opaque type City = String
 object City extends Newtype[City, String]
 
+// TODO: Non empty string
 opaque type StreetAddress = String
 object StreetAddress extends Newtype[StreetAddress, String]
 

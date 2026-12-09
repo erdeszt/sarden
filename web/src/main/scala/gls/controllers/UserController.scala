@@ -70,6 +70,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       .handler(auth.loggedInRedirectHandler)
       .handler { context =>
         given RoutingContext = context
+        // TODO: Null safety
         val rawEmail = context.request().getFormAttribute("email")
         val invitation = context.request().getFormAttribute("invitation")
         val rawPassword = context.request().getFormAttribute("password")
@@ -193,20 +194,83 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           ),
         )
       } else {
-        userService.setOwnAddress(userCtx.userId, Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
+        userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
 
         redirect(route("me"))
       }
+    }
+
+    val _ = auth.route[UserRole.Basic](_.get("/change-password")) { (_, userCtx) ?=>
+      respond(
+        templates.render(
+          "user/change-password",
+          ChangePasswordVM(Array.empty),
+        ),
+      )
+    }
+
+    val _ = auth.route[UserRole.Basic](_.post("/change-password").handler(BodyHandler.create())) {
+      (context, userCtx) ?=>
+        val me = userService.getSelf
+        val currentPassword = context.request().getFormAttribute("current_password")
+        val rawPassword = context.request().getFormAttribute("password")
+        val rawRepeatPassword = context.request().getFormAttribute("repeat_password")
+
+        if (rawPassword == null || rawPassword.trim.isEmpty) {
+          respond(
+            templates.render(
+              "user/change-password",
+              ChangePasswordVM(Array("New password is empty")),
+            ),
+            statusCode = 400,
+          )
+        } else if (rawPassword != rawRepeatPassword) {
+          respond(
+            templates.render(
+              "user/change-password",
+              ChangePasswordVM(Array("Passwords don't match")),
+            ),
+            statusCode = 400,
+          )
+        } else if (currentPassword == null || currentPassword.trim.isEmpty) {
+          respond(
+            templates.render(
+              "user/change-password",
+              ChangePasswordVM(Array("Current password is empty")),
+            ),
+            statusCode = 400,
+          )
+        } else {
+          try {
+            userService.setOwnPassword(PlainPassword(currentPassword), PlainPassword(rawPassword))
+
+            redirect(route("me"))
+          } catch {
+            case _: WeakPasswordError =>
+              respond(
+                templates.render(
+                  "user/change-password",
+                  ChangePasswordVM(Array("Password is weak")),
+                ),
+              )
+            case _: InvalidPasswordError =>
+              respond(
+                templates.render(
+                  "user/change-password",
+                  ChangePasswordVM(Array("Current password is invalid")),
+                ),
+              )
+          }
+
+          redirect(route("me"))
+        }
     }
 
     val _ = auth.route[UserRole.Admin](_.get("/admin")) { (_, userCtx) ?=>
       val me = userService.getSelf
 
       respond(
-        templates.render(
-          "user/me",
-          MeVM(s"${me.id.unwrap}[Admin]", me.email.unwrap, AddressVM("Herend", "Tulipan 1/A")),
-        ),
+        "Admin page",
       )
     }
 
@@ -220,6 +284,7 @@ case class LoginVM(formErrors: Array[String])
 case class MeVM(userId: String, email: String, address: AddressVM)
 case class AddressVM(city: String, streetAddress: String)
 case class SetAddressVM(formErrors: Array[String], address: AddressVM)
+case class ChangePasswordVM(formErrors: Array[String])
 
 object MeVM {
   def fromUser(user: User): MeVM = {

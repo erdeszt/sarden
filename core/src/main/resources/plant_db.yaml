@@ -1,0 +1,480 @@
+leek:
+  names:
+    english: Leek
+    hungarian: Porehagyma
+    latin: Allium ampeloprasum var Leek
+  family: Amaryllidaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+cherry:
+  names:
+    english: Cherry
+    hungarian: Cseresznye
+    latin: Prunus avium
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+marjoram:
+  names:
+    english: Marjoram
+    hungarian: Majoranna
+    latin: Origanum majorana
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+plum:
+  names:
+    english: Plum
+    hungarian: Szilva
+    latin: Prunus domestica
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+welsh_onion:
+  names:
+    english: Welsh onion
+    hungarian: Teli Sarjadekhagyma
+    latin: Allium fistulosum
+  family: Amaryllidaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+apricot:
+  names:
+    english: Apricot
+    hungarian: Sargabarack
+    latin: Prunus armeniaca
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+hazel:
+  names:
+    english: Hazel
+    hungarian: Mogyoro
+    latin: Corylus avellana
+  family: Betulaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+squash:
+  names:
+    english: Squash
+    hungarian: Tok
+    latin: Cucuribita pepo
+  family: Cucurbitaceae
+  properties:
+    layer: vine
+    function: food
+  description: n.a.
+lavender:
+  names:
+    english: Lavender
+    hungarian: Levendula
+    latin: Lavandula angustifolia
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb, pollinator
+  description: n.a.
+grape:
+  names:
+    english: Grape
+    hungarian: Szolo
+    latin: Vitis vinifera
+  family: Vitaceae
+  properties:
+    layer: vine
+    function: food
+  description: n.a.
+basil:
+  names:
+    english: Basil
+    hungarian: Bazsalikom
+    latin: Ocimum basalicum
+  family: Lamiaceae
+  properties:
+    layer: ground cover
+    function: herb
+  description: n.a.
+hyssop:
+  names:
+    english: Hyssop
+    hungarian: Izsop
+    latin: Hyssopus officinalis
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+spinach:
+  names:
+    english: Spinach
+    hungarian: Spenot
+    latin: Spinacia oleracea
+  family: Amaranthaceae
+  properties:
+    layer: ground cover
+    function: food
+  description: n.a.
+rosemary:
+  names:
+    english: Rosemary
+    hungarian: Rozmaring
+    latin: Salvia Rosmarinus
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+raspberry:
+  names:
+    english: Raspberry
+    hungarian: Malna
+    latin: Rubus idaeus
+  family: Rosaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+oregano:
+  names:
+    english: Oregano
+    hungarian: Oregano
+    latin: Origanum vulgare
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+sage:
+  names:
+    english: Sage
+    hungarian: Zsalya
+    latin: Salvia officinalis
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+red__clover:
+  names:
+    english: Red Clover
+    hungarian: Reti Here
+    latin: Trifolium pratense
+  family: Fabaceae
+  properties:
+    layer: ground cover
+    function: nfix
+  description: n.a.
+garlic:
+  names:
+    english: Garlic
+    hungarian: Fokhagyma
+    latin: Allium sativum
+  family: Amaryllidaceae
+  properties:
+    layer: root
+    function: food
+  description: n.a.
+apple:
+  names:
+    english: Apple
+    hungarian: Alma
+    latin: Malus domestica
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+chives:
+  names:
+    english: Chives
+    hungarian: Metelo hagyma
+    latin: Allium schoenoprasum
+  family: Amaryllidaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+pear:
+  names:
+    english: Pear
+    hungarian: Korte
+    latin: Pyrus communis
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+peppermint:
+  names:
+    english: Peppermint
+    hungarian: Borsmenta
+    latin: Mentha x piperita
+  family: Lamiaceae
+  properties:
+    layer: ground cover
+    function: herb
+  description: n.a.
+artichoke:
+  names:
+    english: Artichoke
+    hungarian: Articsoka
+    latin: Cynara cardunculus var scolymus
+  family: Asteraceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+thyme:
+  names:
+    english: Thyme
+    hungarian: Kakukk Fu
+    latin: Thymus vulgaris
+  family: Lamiaceae
+  properties:
+    layer: ground cover
+    function: herb
+  description: n.a.
+strawberry:
+  names:
+    english: Strawberry
+    hungarian: Eper
+    latin: Fragaria x ananassa
+  family: Rosaceae
+  properties:
+    layer: ground cover
+    function: food
+  description: n.a.
+rhubarb:
+  names:
+    english: Rhubarb
+    hungarian: Rebarbara
+    latin: Rheum x hybridum
+  family: Polygonaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+calendula:
+  names:
+    english: Calendula
+    hungarian: Koromvirag
+    latin: Calendula officinalis
+  family: Asteraceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+summer_savory:
+  names:
+    english: Summer savory
+    hungarian: Borsikafu
+    latin: Satureja hortensis
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb
+  description: n.a.
+peach:
+  names:
+    english: Peach
+    hungarian: Oszibarack
+    latin: Prunus persica
+  family: Rosaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+silver_birch:
+  names:
+    english: Silver birch
+    hungarian: Kozonseges Nyir
+    latin: Betula pendula
+  family: Betulaceae
+  properties:
+    layer: large tree
+    function: nurse, timber, food
+  description: n.a.
+chard:
+  names:
+    english: Chard
+    hungarian: Mangold
+    latin: Beta vulgaris var Cicla
+  family: Amaranthaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+fig:
+  names:
+    english: Fig
+    hungarian: Fuge
+    latin: Ficus carica
+  family: Moraceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+spearmint:
+  names:
+    english: Spearmint
+    hungarian: Fodormenta
+    latin: Mentha spicata
+  family: Lamiaceae
+  properties:
+    layer: ground cover
+    function: herb
+  description: n.a.
+alfalfa:
+  names:
+    english: Alfalfa
+    hungarian: Takarmanylucerna
+    latin: Medicago sativa
+  family: Fabaceae
+  properties:
+    layer: ground cover
+    function: nfix
+  description: n.a.
+blackcurrant:
+  names:
+    english: Blackcurrant
+    hungarian: Fekete Ribiszke
+    latin: Ribes nigrum
+  family: Grossulariaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+cucumber:
+  names:
+    english: Cucumber
+    hungarian: Uborka
+    latin: Cucumis sativus
+  family: Cucurbitaceae
+  properties:
+    layer: vine
+    function: food
+  description: n.a.
+white__mulberry:
+  names:
+    english: White Mulberry
+    hungarian: Feher Epera
+    latin: Morus alba
+  family: Moraceae
+  properties:
+    layer: large tree
+    function: food
+  description: n.a.
+elder:
+  names:
+    english: Elder
+    hungarian: Bodza
+    latin: Sambucus nigra
+  family: Viburnaceae
+  properties:
+    layer: small tree
+    function: food
+  description: n.a.
+gooseberry:
+  names:
+    english: Gooseberry
+    hungarian: Egres
+    latin: Ribes uva-crispa
+  family: Grossulariaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.
+lemon__balm:
+  names:
+    english: Lemon Balm
+    hungarian: Citromfu
+    latin: Melissa officinalis
+  family: Lamiaceae
+  properties:
+    layer: shrub
+    function: herb, biomass
+  description: n.a.
+borage:
+  names:
+    english: Borage
+    hungarian: Borago
+    latin: Borago officinalis
+  family: Boraginaceae
+  properties:
+    layer: shrub
+    function: pollinator
+  description: n.a.
+white__clover:
+  names:
+    english: White Clover
+    hungarian: Fehere Here
+    latin: Trifolium repens
+  family: Fabaceae
+  properties:
+    layer: ground cover
+    function: nfix
+  description: n.a.
+crimson__clover:
+  names:
+    english: Crimson Clover
+    hungarian: Bibor Here
+    latin: Trifolium incarnatum
+  family: Fabaceae
+  properties:
+    layer: ground cover
+    function: nfix
+  description: n.a.
+melon:
+  names:
+    english: Melon
+    hungarian: Sargadinnye
+    latin: Cucumis melo
+  family: Cucurbitaceae
+  properties:
+    layer: vine
+    function: food
+  description: n.a.
+garden_violet:
+  names:
+    english: Garden violet
+    hungarian: Illatos ibolya
+    latin: Viola odorata
+  family: Violaceae
+  properties:
+    layer: ground cover
+    function: food
+  description: n.a.
+kiwi:
+  names:
+    english: Kiwi
+    hungarian: Kivi
+    latin: Actinidia chinensis var deliciosa
+  family: Actinidiaceae
+  properties:
+    layer: vine
+    function: food
+  description: n.a.
+kale:
+  names:
+    english: Kale
+    hungarian: Leveles kel
+    latin: Brassica oleracea var Acephala
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+  description: n.a.

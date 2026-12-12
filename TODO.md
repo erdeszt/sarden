@@ -1,7 +1,7 @@
 * Functionality:
-    * Tx
-    * User:
-        * Change password
+    * Real repo
+        * Migration(?)
+        * TX
     * Shop:
         * Remove from cart
         * Checkout

@@ -7,6 +7,7 @@ object Dependencies {
     ulid,
     upickle,
     scalatest,
+    yaml,
   )
 
   lazy val web: Seq[ModuleID] = Seq(
@@ -46,6 +47,8 @@ object Dependencies {
   val vertx = "io.vertx" % "vertx-core" % Versions.vertx
   val vertxJunit = "io.vertx" % "vertx-junit5" % Versions.vertx
   val vertxWeb = "io.vertx" % "vertx-web" % Versions.vertx
+
+  val yaml = "org.virtuslab" %% "scala-yaml" % "0.3.3"
 
 }
 

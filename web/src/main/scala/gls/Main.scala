@@ -11,26 +11,32 @@ object Main {
   private val logger = LoggerFactory.getLogger(getClass)
 
   def main(args: Array[String]): Unit = {
-    mainW(args)
+    mainC(args)
   }
 
   def mainC(args: Array[String]): Unit = {
+    import org.virtuslab.yaml.*
     val raw = Files.readString(Paths.get("c:\\Users\\erdeszt\\Desktop\\Novenyek.txt"))
     val (plants, errors) = gls.domain.plant.parse(raw)
+    val newDb = gls.domain.plant.readNewPlantDB()
 
     if (errors.nonEmpty) {
       println(errors.mkString("\n"))
     } else {
       println(s"No errors")
     }
+    
+    println(newDb.asYaml)
 
-    println(s"${plants.length} plants have been parsed")
+//    println(s"${plants.length} plants have been parsed")
+//
+//    println(gls.domain.plant.render(plants))
 
-    println(gls.domain.plant.render(plants))
-
-    println(
-      s"All rosaceae:\n${gls.domain.plant.render(plants.filter(_.family == gls.domain.plant.Family("Rosaceae")))}",
-    )
+//    println(
+//      s"All rosaceae:\n${gls.domain.plant.render(plants.filter(_.family == gls.domain.plant.Family("Rosaceae")))}",
+//    )
+    
+//    println(gls.domain.plant.toYaml(plants))
   }
 
   def mainW(args: Array[String]): Unit = {

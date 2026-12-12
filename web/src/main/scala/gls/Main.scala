@@ -16,27 +16,11 @@ object Main {
 
   def mainC(args: Array[String]): Unit = {
     import org.virtuslab.yaml.*
-    val raw = Files.readString(Paths.get("c:\\Users\\erdeszt\\Desktop\\Novenyek.txt"))
-    val (plants, errors) = gls.domain.plant.parse(raw)
-    val newDb = gls.domain.plant.readNewPlantDB()
+    val plants = gls.domain.plant.readPlantDB()
 
-    if (errors.nonEmpty) {
-      println(errors.mkString("\n"))
-    } else {
-      println(s"No errors")
-    }
-    
-    println(newDb.asYaml)
-
-//    println(s"${plants.length} plants have been parsed")
-//
-//    println(gls.domain.plant.render(plants))
-
-//    println(
-//      s"All rosaceae:\n${gls.domain.plant.render(plants.filter(_.family == gls.domain.plant.Family("Rosaceae")))}",
-//    )
-    
-//    println(gls.domain.plant.toYaml(plants))
+    println(plants.values.map(_.names.english).toList.sorted.mkString("\n"))
+    println(s"Number of plants: ${plants.size}")
+//    println(plants.asYaml)
   }
 
   def mainW(args: Array[String]): Unit = {

@@ -6,7 +6,7 @@ import scala.util.Using
 import org.virtuslab.yaml.*
 
 // TODO: Nicer error handling
-def readNewPlantDB(): Map[String, Plant] = {
+def readPlantDB(): Map[String, Plant] = {
   Using(Source.fromResource("plant_db.yaml")) { rawPlantDb =>
     rawPlantDb.getLines().mkString("\n").as[Map[String, Plant]] match {
       case Right(plantDb) => plantDb

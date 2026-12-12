@@ -1,8 +1,9 @@
 package gls.domain.plant
 
-import upickle.default.*
-import gls.domain.*
 import org.virtuslab.yaml.*
+import upickle.default.*
+
+import gls.domain.*
 
 case class Names(
     english: String,
@@ -23,7 +24,8 @@ case class Plant(
     names: Names,
     family: Family,
     properties: Map[String, String],
-    description: String,
+    links: Option[List[String]],
+    description: Option[String],
 ) derives Reader,
       Writer,
       YamlCodec

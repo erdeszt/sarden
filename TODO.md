@@ -2,6 +2,8 @@
     * Real repo
         * Migration(?)
         * TX
+    * User
+        * Additional info field for address
     * Shop:
         * Remove from cart
         * Checkout

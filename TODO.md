@@ -10,6 +10,10 @@
     * Admin:
         * Add product
         * Manage orders
+            * List
+            * Update status
+                * In packaging/delivery
+                * Delivered
         * View users
 
 * UX:
@@ -27,6 +31,7 @@
     * Deploy
 
 * V2:
+    * htmx ui
     * Favorite products
     * Subscribe to newsletter
     * Promotions

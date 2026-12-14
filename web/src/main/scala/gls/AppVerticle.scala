@@ -10,6 +10,7 @@ import io.vertx.ext.web.sstore.LocalSessionStore
 import org.slf4j.LoggerFactory
 
 import gls.controllers.*
+import gls.domain.shop.{ProductQuery, Quantity}
 import gls.domain.user.*
 
 class AppRouter(
@@ -70,12 +71,18 @@ class AppVerticle(config: AppConfig) extends VerticleBase {
     // TODO: Make this nicer/safer
     if (config.env == "dev") {
       try {
-        val _ =
-          services.user.createUser(
+        val _ = {
+          val user = services.user.createUser(
             Email("dev@dev").getOrElse(throw RuntimeException("Invalid email")),
             Invitation("1234"),
             PlainPassword("devdevdev"),
           )
+          val userCtx = UserCtx[UserRole.Basic](user.id)
+          services.shop.addToCart(
+            services.shop.listProducts(ProductQuery.empty()).items.head.id,
+            Quantity(2),
+          )(using userCtx)
+        }
       } catch {
         case error: Exception =>
           logger.error("Failed to create demo user", error)

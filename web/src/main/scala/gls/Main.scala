@@ -11,7 +11,7 @@ object Main {
   private val logger = LoggerFactory.getLogger(getClass)
 
   def main(args: Array[String]): Unit = {
-    mainC(args)
+    mainW(args)
   }
 
   def mainC(args: Array[String]): Unit = {

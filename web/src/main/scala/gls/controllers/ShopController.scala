@@ -75,13 +75,14 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
     val _ = auth.route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
       val cart = shopService.getCart()
+      val items = cart.items.map { item =>
+        CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
+      }.toArray
 
       respond(
         templates.render(
           "shop/cart",
-          CartVM(cart.items.map { item =>
-            CartItemVM(item.product.toVM(), item.quantity.unwrap)
-          }.toArray),
+          CartVM(items, items.map(_.itemPrice).sum),
         ),
       )
     }
@@ -95,15 +96,17 @@ extension (product: Product)
 
   private inline def currency = "HUF"
 
-  private def formatPrice(price: Price, saleUnit: SaleUnit): String = {
-    val unit = saleUnit match {
+  private def formatSaleUnit(saleUnit: SaleUnit): String = {
+    saleUnit match {
       case SaleUnit.Kg     => "Kg"
       case SaleUnit.Bag500 => "500g bag"
       case SaleUnit.Bag250 => "250g bag"
       case SaleUnit.Bunch  => "Bunch"
     }
+  }
 
-    s"${price.unwrap} ${currency} / ${unit}"
+  private def formatPrice(price: Price, saleUnit: SaleUnit): String = {
+    s"${price.unwrap} ${currency} / ${formatSaleUnit(saleUnit)}"
   }
 
   inline def toVM(): ProductVM = {
@@ -113,6 +116,8 @@ extension (product: Product)
       product.description.unwrap,
       product.scientificName.unwrap,
       formatPrice(product.price, product.saleUnit),
+      product.price.unwrap.toString,
+      formatSaleUnit(product.saleUnit),
     )
   }
 
@@ -121,9 +126,11 @@ case class ProductVM(
     name: String,
     description: String,
     scientificName: String,
+    formattedPrice: String,
     price: String,
+    saleUnit: String,
 )
 case class CategoryVM(name: String, total: Int)
 case class ProductsVM(products: Array[ProductVM], categories: Array[CategoryVM])
-case class CartVM(items: Array[CartItemVM])
-case class CartItemVM(product: ProductVM, quantity: Int)
+case class CartVM(items: Array[CartItemVM], totalPrice: Int)
+case class CartItemVM(product: ProductVM, quantity: Int, itemPrice: Int)

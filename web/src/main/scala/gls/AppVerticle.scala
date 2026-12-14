@@ -27,6 +27,7 @@ class AppRouter(
 
     val authManager = SessionAuthManager(
       services.user,
+      services.shop,
       s"${userRoutesPrefix}/login",
       s"${userRoutesPrefix}/me",
     )
@@ -35,7 +36,7 @@ class AppRouter(
       .route()
       .handler(SessionHandler.create(LocalSessionStore.create(vertx)))
 
-    val landingRoutes = LandingController.createRoutes(vertx, templates)
+    val landingRoutes = LandingController.createRoutes(vertx, templates, authManager)
     val userRoutes =
       UserController(userRoutesPrefix).createRoutes(
         vertx,

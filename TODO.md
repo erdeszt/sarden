@@ -31,7 +31,10 @@
     * Deploy
 
 * V2:
-    * htmx ui
+    * htmx ui for:
+        * add remove products to cart
+        * change password
+        * change address
     * Favorite products
     * Subscribe to newsletter
     * Promotions

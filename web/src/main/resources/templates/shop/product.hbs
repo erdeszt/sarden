@@ -54,12 +54,13 @@
                 -->
 
                 <div>
-                    <h1>{{name}}</h1>
-                    <p class="product__latin" style="font-size:var(--text-sm);margin-top:4px">{{scientificName}}</p>
+                    <h1>{{data.name}}</h1>
+                    <p class="product__latin"
+                       style="font-size:var(--text-sm);margin-top:4px">{{data.scientificName}}</p>
                 </div>
 
                 <div class="pdp__price price">
-                    <span class="price__now num" data-variant-price>{{formattedPrice}}</span>
+                    <span class="price__now num" data-variant-price>{{data.formattedPrice}}</span>
                     <!-- Sale
                     <span class="price__was">£52.00</span>
                     <span class="badge badge--sale">Save 19%</span>
@@ -67,7 +68,7 @@
                 </div>
 
                 <p class="lede" style="font-size:var(--text-sm)">
-                    {{description}}
+                    {{data.description}}
                 </p>
 
                 <!-- Portion selection
@@ -394,4 +395,4 @@
 
 {{/partial}}
 
-{{>layout}}
+{{>layout layoutData }}

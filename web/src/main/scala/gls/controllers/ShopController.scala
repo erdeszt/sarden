@@ -19,61 +19,69 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
   ): Router = {
     given router: Router = Router.router(vertx)
 
-    router.get("/products").handler { implicit context =>
-      val products = shopService.listProducts(ProductQuery.empty())
+    auth
+      .routePublic(_.get("/products")) { (context, _) ?=>
+        val products = shopService.listProducts(ProductQuery.empty())
 
-      respond(
-        templates.render(
-          "shop/products",
-          ProductsVM(
-            products.items.map(_.toVM()).toArray,
-            products.statistics.totalByCategory.map { (category, total) =>
-              CategoryVM(category.toString, total)
-            }.toArray,
-          ),
-        ),
-      )
-    }
-
-    router.get("/product/:productId").handler { implicit context =>
-      val rawProductId = context.pathParam("productId")
-
-      try {
-        val productId = ProductId(Ulid.from(rawProductId))
-
-        shopService.getProductById(productId) match {
-          case None          => redirect(route("products"))
-          case Some(product) =>
-            respond(
-              templates.render(
-                "shop/product",
-                product.toVM(),
+        respond(
+          templates.render(
+            "shop/products",
+            LayoutVM.createPublic(
+              ProductsVM(
+                products.items.map(_.toVM()).toArray,
+                products.statistics.totalByCategory.map { (category, total) =>
+                  CategoryVM(category.toString, total)
+                }.toArray,
               ),
-            )
+            ),
+          ),
+        )
+      }
+      .build()
+
+    auth
+      .routePublic(_.get("/product/:productId")) { (context, _) ?=>
+        val rawProductId = context.pathParam("productId")
+
+        try {
+          val productId = ProductId(Ulid.from(rawProductId))
+
+          shopService.getProductById(productId) match {
+            case None          => redirect(route("products"))
+            case Some(product) =>
+              respond(
+                templates.render(
+                  "shop/product",
+                  LayoutVM.createPublic(product.toVM()),
+                ),
+              )
+          }
+        } catch {
+          case _: Exception => redirect(route("products"))
         }
-      } catch {
-        case _: Exception => redirect(route("products"))
       }
-    }
+      .build()
 
-    val _ = auth.route[UserRole.Basic](_.post("/cart").handler(BodyHandler.create())) { (routingCtx, _) ?=>
-      val rawProductId = routingCtx.request().getFormAttribute("productId")
-      val rawQuantity = routingCtx.request().getFormAttribute("quantity")
+    auth
+      .route[UserRole.Basic](_.post("/cart").handler(BodyHandler.create())) { (routingCtx, _) ?=>
+        val rawProductId = routingCtx.request().getFormAttribute("productId")
+        val rawQuantity = routingCtx.request().getFormAttribute("quantity")
 
-      // TODO: Nicer error handling
-      try {
-        val productId = ProductId(Ulid.from(rawProductId))
-        val quantity = Quantity(rawQuantity.toInt)
+        // TODO: Nicer error handling
+        try {
+          val productId = ProductId(Ulid.from(rawProductId))
+          val quantity = Quantity(rawQuantity.toInt)
 
-        shopService.addToCart(productId, quantity)
+          shopService.addToCart(productId, quantity)
 
-        redirect(route(s"product/${productId.unwrap.toString}"))
-      } catch {
-        case _: Exception => redirect(route("products"))
+          redirect(route(s"product/${productId.unwrap.toString}"))
+        } catch {
+          case _: Exception => redirect(route("products"))
+        }
       }
-    }
+      .build()
 
-    val _ = auth.route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
+    auth.route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
       val cart = shopService.getCart()
       val items = cart.items.map { item =>
         CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
@@ -82,10 +90,10 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
       respond(
         templates.render(
           "shop/cart",
-          CartVM(items, items.map(_.itemPrice).sum),
+          LayoutVM.create(CartVM(items, items.map(_.itemPrice).sum)),
         ),
       )
-    }
+    }.build()
 
     router
   }

@@ -7,11 +7,11 @@ import gls.Templates
 
 object LandingController extends BaseController("/") {
 
-  def createRoutes(vertx: Vertx, templates: Templates): Router = {
-    val router = Router.router(vertx)
+  def createRoutes(vertx: Vertx, templates: Templates, auth: SessionAuthManager): Router = {
+    given router: Router = Router.router(vertx)
 
-    router.get("/").handler { implicit context =>
-      respond(templates.render("index"))
+    val _ = auth.routePublic(_.get("/")) { (routingCtx, webCtx) ?=>
+      respond(templates.render("index", LayoutVM.createPublic()))
     }
 
     router

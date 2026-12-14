@@ -76,7 +76,9 @@
                     <path d="M815.934 967.91c-17.996 0-35.804-42.118-47.584-77.454a8 8 0 0 1 5.062-10.108 7.988 7.988 0 0 1 10.122 5.044c11.014 33.056 26.434 64.176 32.978 66.596 5.388-2.42 20.806-33.54 31.822-66.596a7.982 7.982 0 0 1 10.122-5.044 7.994 7.994 0 0 1 5.062 10.108c-11.78 35.336-29.588 77.454-47.584 77.454z"
                           fill="#33463a"/>
                 </svg>
-                <span class="cartbtn__count" data-cart-count hidden>0</span>
+                {{#if cartItemCount}}
+                    <span class="cartbtn__count" data-cart-count>{{cartItemCount}}</span>
+                {{/if}}
             </a>
 
             <button class="btn btn--icon burger" type="button" aria-expanded="false" aria-label="Menu">

@@ -6,11 +6,11 @@
             <a href="index.html">User</a> / <span>Login</span>
         </nav>
 
-        {{#if formErrors}}
+        {{#if data.formErrors}}
             <h3>Login failed</h3>
         {{/if}}
 
-        {{#each formErrors}}
+        {{#each data.formErrors}}
             <h3>{{this}}</h3>
         {{/each}}
 
@@ -33,4 +33,4 @@
 
 {{/partial}}
 
-{{>layout}}
+{{>layout layoutData}}

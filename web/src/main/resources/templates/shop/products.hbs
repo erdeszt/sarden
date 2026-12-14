@@ -21,7 +21,7 @@
                 </div>
                 <div class="filters__group">
                     <p class="filters__title">Type</p>
-                    {{#each categories}}
+                    {{#each data.categories}}
                         <label class="filters__row">
                             <input class="check" type="checkbox" data-filter-check="{{name}}"/>
                             {{name}} <span class="count">{{total}}</span>
@@ -33,7 +33,7 @@
 
             <div class="grid grid--3" data-product-grid>
 
-                {{#each products}}
+                {{#each data.products}}
 
                     <article class="product" data-tags="light-bright easy-care size-large sale" data-price="4200"
                              data-name="{{name}}" data-order="0" data-product>
@@ -117,4 +117,4 @@
 
 {{/partial}}
 
-{{>layout}}
+{{>layout layoutData }}

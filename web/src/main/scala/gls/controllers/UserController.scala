@@ -2,7 +2,7 @@ package gls.controllers
 
 import scala.language.experimental.saferExceptions
 
-import io.vertx.core.{Handler, Vertx}
+import io.vertx.core.Vertx
 import io.vertx.ext.web.handler.BodyHandler
 import io.vertx.ext.web.{Router, RoutingContext}
 
@@ -20,21 +20,28 @@ class UserController(private val routePrefix: String) extends BaseController(rou
   ): Router = {
     given router: Router = Router.router(vertx)
 
-    router.get("/login").handler(auth.loggedInRedirectHandler).handler { implicit context =>
-      respond(templates.render("user/login"))
-    }
+    auth
+      .routePublic(_.get("/login").handler(auth.loggedInRedirectHandler)) { (context, _) ?=>
+        respond(templates.render("user/login", LayoutVM.createPublic()))
+      }
+      .build()
 
-    router
-      .post("/login")
-      .handler(BodyHandler.create())
-      .handler(auth.loggedInRedirectHandler)
-      .handler { context =>
+    auth
+      .routePublic(
+        _.post("/login")
+          .handler(BodyHandler.create())
+          .handler(auth.loggedInRedirectHandler),
+      ) { (context, _) ?=>
         given RoutingContext = context
         val rawEmail = context.request().getFormAttribute("email")
         val rawPassword = context.request().getFormAttribute("password")
 
         Email(rawEmail) match {
-          case None        => respond(templates.render("user/login", LoginVM(Array("Invalid email"))), statusCode = 400)
+          case None =>
+            respond(
+              templates.render("user/login", LayoutVM.createPublic(LoginVM(Array("Invalid email")))),
+              statusCode = 400,
+            )
           case Some(email) =>
             val user = userService.getByCredentials(
               email,
@@ -45,7 +52,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
               case None =>
                 respond(
                   templates
-                    .render("user/login", LoginVM(Array("Invalid credentials"))),
+                    .render("user/login", LayoutVM.createPublic(LoginVM(Array("Invalid credentials")))),
                   statusCode = 400,
                 )
               case Some(loggedInUser) =>
@@ -54,21 +61,27 @@ class UserController(private val routePrefix: String) extends BaseController(rou
             }
         }
       }
+      .build()
 
-    router.get("/logout").handler { implicit context =>
-      auth.logout()
-      redirect(route("login"))
-    }
+    auth
+      .route(_.get("/logout")) { (_, _) ?=>
+        auth.logout()
+        redirect(route("login"))
+      }
+      .build()
 
-    router.get("/signup").handler(auth.loggedInRedirectHandler).handler { implicit context =>
-      respond(templates.render("user/signup"))
-    }
+    auth
+      .routePublic(_.get("/signup").handler(auth.loggedInRedirectHandler)) { (context, _) ?=>
+        respond(templates.render("user/signup", LayoutVM.createPublic()))
+      }
+      .build()
 
-    router
-      .post("/signup")
-      .handler(BodyHandler.create())
-      .handler(auth.loggedInRedirectHandler)
-      .handler { context =>
+    auth
+      .routePublic(
+        _.post("/signup")
+          .handler(BodyHandler.create())
+          .handler(auth.loggedInRedirectHandler),
+      ) { (context, _) ?=>
         given RoutingContext = context
         // TODO: Null safety
         val rawEmail = context.request().getFormAttribute("email")
@@ -81,7 +94,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/signup",
-              SignupVM(Array("Passwords don't match")),
+              LayoutVM.createPublic(SignupVM(Array("Passwords don't match"))),
             ),
             statusCode = 400,
           )
@@ -91,7 +104,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
               respond(
                 templates.render(
                   "user/signup",
-                  SignupVM(Array("Invalid email")),
+                  LayoutVM.createPublic(SignupVM(Array("Invalid email"))),
                 ),
               )
             case Some(email) =>
@@ -110,7 +123,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                   respond(
                     templates.render(
                       "user/signup",
-                      SignupVM(Array("Email format invalid")),
+                      LayoutVM.createPublic(SignupVM(Array("Email format invalid"))),
                     ),
                     statusCode = 400,
                   )
@@ -118,7 +131,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                   respond(
                     templates.render(
                       "user/signup",
-                      SignupVM(Array("Password is too weak")),
+                      LayoutVM.createPublic(SignupVM(Array("Password is too weak"))),
                     ),
                     statusCode = 400,
                   )
@@ -126,7 +139,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                   respond(
                     templates.render(
                       "user/signup",
-                      SignupVM(Array("Invalid invitation")),
+                      LayoutVM.createPublic(SignupVM(Array("Invalid invitation"))),
                     ),
                     statusCode = 400,
                   )
@@ -134,7 +147,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                   respond(
                     templates.render(
                       "user/signup",
-                      SignupVM(Array("Email is already in use")),
+                      LayoutVM.createPublic(SignupVM(Array("Email is already in use"))),
                     ),
                     statusCode = 400,
                   )
@@ -142,76 +155,90 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           }
         }
       }
+      .build()
 
-    val _ = auth.route[UserRole.Basic](_.get("/me")) { (_, userCtx) ?=>
-      val me = userService.getSelf
-
-      respond(
-        templates.render(
-          "user/me",
-          MeVM.fromUser(me),
-        ),
-      )
-    }
-
-    val _ = auth.route[UserRole.Basic](_.get("/set-address")) { (_, userCtx) ?=>
-      val me = userService.getSelf
-
-      respond(
-        templates.render(
-          "user/set-address",
-          SetAddressVM(
-            Array.empty,
-            AddressVM.fromAddress(me.address),
-          ),
-        ),
-      )
-    }
-
-    val _ = auth.route[UserRole.Basic](_.post("/set-address").handler(BodyHandler.create())) { (context, userCtx) ?=>
-      val me = userService.getSelf
-      val rawCity = context.request().getFormAttribute("city")
-      val rawStreetAddress = context.request().getFormAttribute("street_address")
-
-      if (rawCity == null || rawCity.trim.isEmpty) {
-        respond(
-          templates.render(
-            "user/set-address",
-            SetAddressVM(
-              Array("City is empty"),
-              AddressVM.fromAddress(me.address),
-            ),
-          ),
-        )
-      } else if (rawStreetAddress == null || rawStreetAddress.trim.isEmpty) {
-        respond(
-          templates.render(
-            "user/set-address",
-            SetAddressVM(
-              Array("Street and address is empty"),
-              AddressVM.fromAddress(me.address),
-            ),
-          ),
-        )
-      } else {
-        userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
-
-        redirect(route("me"))
-      }
-    }
-
-    val _ = auth.route[UserRole.Basic](_.get("/change-password")) { (_, userCtx) ?=>
-      respond(
-        templates.render(
-          "user/change-password",
-          ChangePasswordVM(Array.empty),
-        ),
-      )
-    }
-
-    val _ = auth.route[UserRole.Basic](_.post("/change-password").handler(BodyHandler.create())) {
-      (context, userCtx) ?=>
+    auth
+      .route[UserRole.Basic](_.get("/me")) { (_, userCtx) ?=>
         val me = userService.getSelf
+
+        respond(
+          templates.render(
+            "user/me",
+            LayoutVM.create(MeVM.fromUser(me)),
+          ),
+        )
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.get("/set-address")) { (_, userCtx) ?=>
+        val me = userService.getSelf
+
+        respond(
+          templates.render(
+            "user/set-address",
+            LayoutVM.create(
+              SetAddressVM(
+                Array.empty,
+                AddressVM.fromAddress(me.address),
+              ),
+            ),
+          ),
+        )
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.post("/set-address").handler(BodyHandler.create())) { (context, userCtx) ?=>
+        val me = userService.getSelf
+        val rawCity = context.request().getFormAttribute("city")
+        val rawStreetAddress = context.request().getFormAttribute("street_address")
+
+        if (rawCity == null || rawCity.trim.isEmpty) {
+          respond(
+            templates.render(
+              "user/set-address",
+              LayoutVM.create(
+                SetAddressVM(
+                  Array("City is empty"),
+                  AddressVM.fromAddress(me.address),
+                ),
+              ),
+            ),
+          )
+        } else if (rawStreetAddress == null || rawStreetAddress.trim.isEmpty) {
+          respond(
+            templates.render(
+              "user/set-address",
+              LayoutVM.create(
+                SetAddressVM(
+                  Array("Street and address is empty"),
+                  AddressVM.fromAddress(me.address),
+                ),
+              ),
+            ),
+          )
+        } else {
+          userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
+
+          redirect(route("me"))
+        }
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.get("/change-password")) { (_, userCtx) ?=>
+        respond(
+          templates.render(
+            "user/change-password",
+            LayoutVM.create(ChangePasswordVM(Array.empty)),
+          ),
+        )
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.post("/change-password").handler(BodyHandler.create())) { (context, userCtx) ?=>
         val currentPassword = context.request().getFormAttribute("current_password")
         val rawPassword = context.request().getFormAttribute("password")
         val rawRepeatPassword = context.request().getFormAttribute("repeat_password")
@@ -220,7 +247,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/change-password",
-              ChangePasswordVM(Array("New password is empty")),
+              LayoutVM.create(ChangePasswordVM(Array("New password is empty"))),
             ),
             statusCode = 400,
           )
@@ -228,7 +255,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/change-password",
-              ChangePasswordVM(Array("Passwords don't match")),
+              LayoutVM.create(ChangePasswordVM(Array("Passwords don't match"))),
             ),
             statusCode = 400,
           )
@@ -236,7 +263,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/change-password",
-              ChangePasswordVM(Array("Current password is empty")),
+              LayoutVM.create(ChangePasswordVM(Array("Current password is empty"))),
             ),
             statusCode = 400,
           )
@@ -250,29 +277,30 @@ class UserController(private val routePrefix: String) extends BaseController(rou
               respond(
                 templates.render(
                   "user/change-password",
-                  ChangePasswordVM(Array("Password is weak")),
+                  LayoutVM.create(ChangePasswordVM(Array("Password is weak"))),
                 ),
               )
             case _: InvalidPasswordError =>
               respond(
                 templates.render(
                   "user/change-password",
-                  ChangePasswordVM(Array("Current password is invalid")),
+                  LayoutVM.create(ChangePasswordVM(Array("Current password is invalid"))),
                 ),
               )
           }
 
           redirect(route("me"))
         }
-    }
+      }
+      .build()
 
-    val _ = auth.route[UserRole.Admin](_.get("/admin")) { (_, userCtx) ?=>
-      val me = userService.getSelf
-
-      respond(
-        "Admin page",
-      )
-    }
+    auth
+      .route[UserRole.Admin](_.get("/admin")) { (_, userCtx) ?=>
+        respond(
+          "Admin page",
+        )
+      }
+      .build()
 
     router
   }

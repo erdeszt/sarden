@@ -6,7 +6,7 @@
             <a href="/shop/products">Shop</a> / <span>Cart</span>
         </nav>
 
-        {{#unless items}}
+        {{#unless data.items}}
 
             <div data-cart-empty>
                 <div class="empty">
@@ -24,7 +24,7 @@
 
         {{/unless}}
 
-        {{#if items}}
+        {{#if data.items}}
 
             <div data-cart-filled>
                 <div class="grid"
@@ -32,7 +32,7 @@
 
                     <aside style="background:var(--paper);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-3);position:sticky;top:90px">
                         <h2 style="font-size:var(--text-md)">Order summary</h2>
-                        {{#each items}}
+                        {{#each data.items}}
                             <div class="totalrow">
                                 <span>
                                     <a href="/shop/product/{{product.id}}">{{product.name}}</a> ({{quantity}}
@@ -65,7 +65,7 @@
                         <!--                        <p class="label">Free over £40 — dispatched Tuesday to Friday</p>-->
 
                         <div class="totalrow totalrow--grand">
-                            <span>Total</span><span class="num" data-cart-total>{{totalPrice}}</span>
+                            <span>Total</span><span class="num" data-cart-total>{{data.totalPrice}}</span>
                         </div>
 
                         <!--                        <form class="newsletter" style="margin-top:var(--s-2)"-->
@@ -94,4 +94,4 @@
 
 {{/partial}}
 
-{{>layout}}
+{{>layout layoutData }}

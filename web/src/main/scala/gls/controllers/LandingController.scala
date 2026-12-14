@@ -10,9 +10,11 @@ object LandingController extends BaseController("/") {
   def createRoutes(vertx: Vertx, templates: Templates, auth: SessionAuthManager): Router = {
     given router: Router = Router.router(vertx)
 
-    val _ = auth.routePublic(_.get("/")) { (routingCtx, webCtx) ?=>
-      respond(templates.render("index", LayoutVM.createPublic()))
-    }
+    auth
+      .routePublic(_.get("/")) { (routingCtx, webCtx) ?=>
+        respond(templates.render("index", LayoutVM.createPublic()))
+      }
+      .build()
 
     router
   }

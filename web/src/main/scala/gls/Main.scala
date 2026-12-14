@@ -18,7 +18,14 @@ object Main {
     import org.virtuslab.yaml.*
     val plants = gls.domain.plant.readPlantDB()
 
-    println(plants.values.map(_.names.english).toList.sorted.mkString("\n"))
+    println(
+      plants.values
+        .filter(_.properties.get("function").exists(_.contains("food")))
+        .map(_.names.english)
+        .toList
+        .sorted
+        .mkString("\n"),
+    )
     println(s"Number of plants: ${plants.size}")
 //    println(plants.asYaml)
   }

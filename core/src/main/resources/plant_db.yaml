@@ -709,3 +709,53 @@ kale:
     layer: shrub
     function: food
 
+cabbage:
+  names:
+    english: Cabbage
+    hungarian: Kaposzta
+    latin: Brassica oleracea var capitata
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+
+savoy_cabbage:
+  names:
+    english: Savoy cabbage
+    hungarian: Kelkaposzta
+    latin: Brassica oleracea var sabauda
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+
+cauliflower:
+  names:
+    english: Cauliflower
+    hungarian: Karfiol
+    latin: Brassica oleracea var botrytis
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+
+broccoli:
+  names:
+    english: Broccoli
+    hungarian: Brokkoli
+    latin: Brassica oleracea var italica
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+
+brussels_sprout:
+  names:
+    english: Brussels sprout
+    hungarian: Kelbimbo
+    latin: Brassica oleracea var gemmifera
+  family: Brassicaceae
+  properties:
+    layer: shrub
+    function: food
+

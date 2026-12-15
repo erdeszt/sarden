@@ -29,7 +29,7 @@ class ShopServiceTest extends AnyFunSpec {
     describe("Products") {
 
       it("should be able to query all available products") {
-        val (userService, service, userId) = createServices()
+        val (_, service, _) = createServices()
 
         val productList = service.listProducts(ProductQuery.empty())
 
@@ -49,7 +49,7 @@ class ShopServiceTest extends AnyFunSpec {
       }
 
       it("statistics should add up to item count") {
-        val (userService, service, userId) = createServices()
+        val (_, service, _) = createServices()
 
         val productList = service.listProducts(ProductQuery.empty())
 
@@ -162,7 +162,7 @@ class ShopServiceTest extends AnyFunSpec {
         yolo(service.addToCart(product1.id, quantity1))
         yolo(service.addToCart(product2.id, quantity2))
 
-        yolo(service.checkout(address))
+        val _ = yolo(service.checkout(address))
 
         val orders = service.getMyOrders()
         assert(orders.length == 1)

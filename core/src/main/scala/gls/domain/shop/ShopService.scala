@@ -64,7 +64,7 @@ class LiveShopService(
       ctx: UserCtx[UserRole.Basic],
   ): Unit = {
     // TODO: Checked exception for bad product id
-    val product = getProductById(productId).getOrElse(throw NoProductForCartItemError(ctx.userId, productId))
+    val _ = getProductById(productId).getOrElse(throw NoProductForCartItemError(ctx.userId, productId))
     val cart = repo.getCart(ctx.userId)
 
     cart match {

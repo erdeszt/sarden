@@ -1,6 +1,6 @@
 package gls.domain.shop
 
-import java.time.{Instant, ZonedDateTime}
+import java.time.Instant
 import com.github.f4b6a3.ulid.Ulid
 import gls.domain.*
 import gls.domain.user.{Address, UserId}

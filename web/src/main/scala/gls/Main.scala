@@ -9,11 +9,10 @@ object Main {
   private val logger = LoggerFactory.getLogger(getClass)
 
   def main(args: Array[String]): Unit = {
-    mainW(args)
+    mainW()
   }
 
-  def mainC(args: Array[String]): Unit = {
-    import org.virtuslab.yaml.*
+  private def mainC(): Unit = {
     val plantService = gls.domain.plant.LivePlantService()
     val plants = plantService.getPlants()
 
@@ -26,10 +25,9 @@ object Main {
         .mkString("\n"),
     )
     println(s"Number of plants: ${plants.length}")
-//    println(plants.asYaml)
   }
 
-  def mainW(args: Array[String]): Unit = {
+  private def mainW(): Unit = {
     ConfigSource.default.load[AppConfig] match {
       case Left(error) =>
         logger.error(s"Failed to load configuration ${error}")

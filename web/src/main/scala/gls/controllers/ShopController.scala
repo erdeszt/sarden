@@ -8,7 +8,6 @@ import io.vertx.ext.web.Router
 import io.vertx.ext.web.handler.BodyHandler
 
 import gls.*
-import gls.controllers.FlashType.Error
 import gls.domain.shop.*
 import gls.domain.user.{UserRole, UserService}
 

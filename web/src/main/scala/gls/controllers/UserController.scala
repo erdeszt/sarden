@@ -1,14 +1,15 @@
 package gls.controllers
 
-import java.text.SimpleDateFormat
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.{ZoneId, ZonedDateTime}
+
 import scala.language.experimental.saferExceptions
+
 import io.vertx.core.Vertx
 import io.vertx.ext.web.handler.BodyHandler
 import io.vertx.ext.web.{Router, RoutingContext}
+
 import gls.*
-import gls.controllers.FlashType.Success
 import gls.domain.shop.{Order, ShopService}
 import gls.domain.user.*
 
@@ -193,7 +194,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           errorResponse("Street and address is empty")
         } else {
           userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
-          
+
           putFlash(FlashType.Success(), "Address updated")
 
           redirect(subRoute("me"))
@@ -236,7 +237,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         } else {
           try {
             userService.setOwnPassword(PlainPassword(currentPassword), PlainPassword(rawPassword))
-            
+
             putFlash(FlashType.Success(), "Password updated")
 
             redirect(subRoute("me"))

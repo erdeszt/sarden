@@ -4,12 +4,8 @@ import scala.language.experimental.saferExceptions
 
 import io.vertx.core.*
 import io.vertx.core.http.HttpServer
-import io.vertx.ext.web.Router
-import io.vertx.ext.web.handler.{LoggerHandler, SessionHandler, StaticHandler}
-import io.vertx.ext.web.sstore.LocalSessionStore
 import org.slf4j.LoggerFactory
 
-import gls.controllers.*
 import gls.domain.shop.{ProductQuery, Quantity}
 import gls.domain.user.*
 

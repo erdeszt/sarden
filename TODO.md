@@ -3,6 +3,9 @@
 Priority:
 
 * flash messages
+* real repo
+    * migrations
+* i18n
 * admin:
     * view users
     * view orders
@@ -10,9 +13,6 @@ Priority:
     * add plant
 * stock
 * invitation
-* real repo
-    * migrations
-* i18n
 
 Roadmap:
 
@@ -50,7 +50,6 @@ Roadmap:
 
 * Tech debt:
     * Code todos
-    * No shop service tests
     * Real repo
         * Migration(?)
         * TX

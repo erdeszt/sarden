@@ -2,7 +2,6 @@
 
 Priority:
 
-* shop repo
 * flash messages
 * admin:
     * view users

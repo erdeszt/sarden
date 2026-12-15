@@ -1,11 +1,9 @@
 package gls.domain.shop
 
 import java.time.{Instant, ZonedDateTime}
-
 import com.github.f4b6a3.ulid.Ulid
-
 import gls.domain.*
-import gls.domain.user.Address
+import gls.domain.user.{Address, UserId}
 
 opaque type ProductId = Ulid
 object ProductId extends Newtype[ProductId, Ulid]
@@ -94,6 +92,7 @@ enum OrderStatus {
 
 case class Order(
     id: OrderId,
+    userId: UserId,
     items: Vector[OrderItem],
     deliveryAddress: Address,
     status: OrderStatus,

@@ -1,14 +1,16 @@
 package gls.domain.shop
 
 import scala.collection.concurrent.TrieMap
+import scala.language.experimental.saferExceptions
 
 import com.github.f4b6a3.ulid.Ulid
 
-import gls.domain.user.{UserCtx, UserId, UserRole}
-import gls.{Clock, IdGenerator}
+import gls.*
+import gls.domain.user.*
 
 case class ProductList(items: Vector[Product], statistics: ProductStatistics)
 
+// TODO: Split into shop/cart/order services
 trait ShopService {
   def listProducts(query: ProductQuery): ProductList
   def getProductById(productId: ProductId): Option[Product]
@@ -17,6 +19,8 @@ trait ShopService {
   ): Unit
   def getCart()(using UserCtx[UserRole.Basic]): Cart
   def removeFromCart(productId: ProductId)(using UserCtx[UserRole.Basic]): Unit
+  def checkout(deliveryAddress: Address)(using UserCtx[UserRole.Basic]): Unit throws EmptyCartError
+  def getMyOrders()(using UserCtx[UserRole.Basic]): Vector[Order]
 }
 
 object ShopService {
@@ -39,6 +43,7 @@ class LiveShopService(
 ) extends ShopService {
 
   private val carts = TrieMap.empty[UserId, TrieMap[ProductId, Quantity]]
+  private val orders = TrieMap.empty[UserId, TrieMap[OrderId, Order]]
 
   override def listProducts(query: ProductQuery): ProductList = {
     val totalByCategory =
@@ -61,6 +66,8 @@ class LiveShopService(
   override def addToCart(productId: ProductId, quantity: Quantity)(using
       ctx: UserCtx[UserRole.Basic],
   ): Unit = {
+    val product = getProductById(productId).getOrElse(throw NoProductForCartItemError(ctx.userId, productId))
+
     // TODO: Check if product exists
     carts.get(ctx.userId) match {
       case None       => carts += (ctx.userId -> TrieMap(productId -> quantity))
@@ -86,6 +93,43 @@ class LiveShopService(
     carts.get(ctx.userId).foreach { cart =>
       cart.remove(productId)
     }
+  }
+
+  override def checkout(deliveryAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit throws EmptyCartError = {
+    val orderItems = carts.get(ctx.userId) match {
+      case None       => Vector.empty
+      case Some(cart) =>
+        cart.map { (productId, quantity) =>
+          val product = getProductById(productId).getOrElse(throw NoProductForCartItemError(ctx.userId, productId))
+          OrderItem(productId, product.price, quantity)
+        }.toVector
+    }
+
+    check(orderItems.nonEmpty, EmptyCartError(ctx.userId))
+
+    val orderId = OrderId(idGenerator.generate())
+    val order = Order(
+      orderId,
+      orderItems,
+      deliveryAddress,
+      OrderStatus.Pending(),
+      clock.now(),
+    )
+
+    val _ = orders.get(ctx.userId) match {
+      case None =>
+        orders += (ctx.userId -> TrieMap(orderId -> order))
+      case Some(userOrders) =>
+        userOrders += (orderId -> order)
+    }
+
+    val _ = carts.remove(ctx.userId)
+
+    ()
+  }
+
+  override def getMyOrders()(using userCtx: UserCtx[UserRole.Basic]): Vector[Order] = {
+    orders.get(userCtx.userId).map(_.values.toVector).getOrElse(Vector.empty)
   }
 
   private val products = Vector(

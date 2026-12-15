@@ -1,10 +1,30 @@
 # --== V1 Release roadmap ==--
 
+Priority:
+
+* shop tests
+* shop repo
+* flash messages
+* admin:
+    * view users
+    * view orders
+    * update order status
+    * add plant
+* stock
+* invitation
+* real repo
+    * migrations
+* i18n
+
+Roadmap:
+
 * Functionality:
     * Shop:
-        * Checkout
-        * View orders
         * Cancel order
+        * Stock!
+        * Create order when click on checkout
+            * Update order status to confirmed when order is confirmed
+            * This avoid price change issues
     * Admin:
         * Add product
             * Based on plants(?)
@@ -15,6 +35,7 @@
                 * Delivered
         * View users
     * User
+        * Invitations
         * Additional info field for address
 
 * UX:

@@ -1,8 +1,11 @@
 package gls.domain.shop
 
+import java.time.{Instant, ZonedDateTime}
+
 import com.github.f4b6a3.ulid.Ulid
 
 import gls.domain.*
+import gls.domain.user.Address
 
 opaque type ProductId = Ulid
 object ProductId extends Newtype[ProductId, Ulid]
@@ -80,4 +83,25 @@ case class CartItem(
 
 case class Cart(
     items: Vector[CartItem],
+)
+
+opaque type OrderId = Ulid
+object OrderId extends Newtype[OrderId, Ulid]
+
+enum OrderStatus {
+  case Pending()
+}
+
+case class Order(
+    id: OrderId,
+    items: Vector[OrderItem],
+    deliveryAddress: Address,
+    status: OrderStatus,
+    createdAt: Instant,
+)
+
+case class OrderItem(
+    productId: ProductId,
+    price: Price,
+    quantity: Quantity,
 )

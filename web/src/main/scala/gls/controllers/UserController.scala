@@ -1,5 +1,9 @@
 package gls.controllers
 
+import java.text.SimpleDateFormat
+import java.time.format.DateTimeFormatter
+import java.time.{ZoneId, ZonedDateTime}
+
 import scala.language.experimental.saferExceptions
 
 import io.vertx.core.Vertx
@@ -7,6 +11,7 @@ import io.vertx.ext.web.handler.BodyHandler
 import io.vertx.ext.web.{Router, RoutingContext}
 
 import gls.*
+import gls.domain.shop.{Order, ShopService}
 import gls.domain.user.*
 
 // TODO: Localization
@@ -16,6 +21,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       vertx: Vertx,
       templates: Templates,
       userService: UserService,
+      shopService: ShopService,
       auth: SessionAuthManager,
   ): Router = {
     given router: Router = Router.router(vertx)
@@ -243,6 +249,21 @@ class UserController(private val routePrefix: String) extends BaseController(rou
       .build()
 
     auth
+      .route[UserRole.Basic](_.get("/my-orders")) { (_, userCtx) ?=>
+        val me = userService.getSelf
+        val orders = shopService.getMyOrders()
+
+        respond(
+          templates.render(
+            "user/my-orders",
+            LayoutVM.create(MyOrdersVM.fromOrders(orders)),
+          ),
+        )
+
+      }
+      .build()
+
+    auth
       .route[UserRole.Admin](_.get("/admin")) { (_, userCtx) ?=>
         respond(
           "Admin page",
@@ -261,6 +282,27 @@ case class MeVM(userId: String, email: String, address: AddressVM)
 case class AddressVM(city: String, streetAddress: String)
 case class SetAddressVM(formErrors: Array[String], address: AddressVM)
 case class ChangePasswordVM(formErrors: Array[String])
+case class MyOrdersVM(orders: Array[OrderVM])
+case class OrderVM(id: String, createdAt: String, status: String, itemCount: Int, totalPrice: Int)
+
+object MyOrdersVM {
+  def fromOrders(orders: Vector[Order]): MyOrdersVM = {
+    // TODO: Move this to config
+    val format = DateTimeFormatter.ofPattern("yyyy MM dd HH:mm")
+    val zoneId = ZoneId.of("UTC")
+    MyOrdersVM(orders.map { order =>
+      OrderVM(
+        order.id.unwrap.toString,
+        order.createdAt.atZone(zoneId).format(format),
+        order.status.toString,
+        order.items.length,
+        order.items.map { item =>
+          item.price.unwrap * item.quantity.unwrap
+        }.sum,
+      )
+    }.toArray)
+  }
+}
 
 object MeVM {
   def fromUser(user: User): MeVM = {

@@ -1,0 +1,52 @@
+{{#partial "content"}}
+
+    <main class="wrap section--tight">
+
+        <nav class="label" aria-label="Breadcrumb" style="margin-bottom:var(--s-4)">
+            <a href="/user/me">User</a> / <a href="/user/me">Profile</a> / <span>My orders</span>
+        </nav>
+
+        {{#if data.orders}}
+
+            <div data-cart-filled>
+                <div class="grid"
+                     style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--s-6);align-items:start">
+
+                    <aside style="background:var(--paper);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-3);position:sticky;top:90px">
+                        <h2 style="font-size:var(--text-md)">Orders</h2>
+                        {{#each data.orders}}
+                            <div class="totalrow">
+                                <span>
+                                    <a href="/shop/order/{{id}}" style="font-style:italic;">{{createdAt}}</a>
+                                    <span style="font-weight:bold;">
+                                        [{{status}}] Number of items: {{itemCount}}
+                                    </span>
+                                </span>
+                                <span class="num" data-cart-subtotal>{{totalPrice}} HUF</span>
+                            </div>
+                        {{/each}}
+
+                        <p class="label" style="text-align:center">
+                            <a class="tlink" href="/user/me">← Back to profile</a>
+                        </p>
+                    </aside>
+                </div>
+            </div>
+
+        {{else}}
+
+            <div data-cart-empty>
+                <div class="empty">
+                    <h2>No orders yet</h2>
+                    <p>Time to make your first purchase</p>
+                    <a class="btn btn--primary" href="/shop/products">Shop the nursery</a>
+                </div>
+            </div>
+
+        {{/if}}
+
+    </main>
+
+{{/partial}}
+
+{{>layout layoutData }}

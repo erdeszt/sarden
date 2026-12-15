@@ -38,6 +38,7 @@ class AppRouter(
         vertx,
         templates,
         services.user,
+        services.shop,
         authManager,
       )
     val shopRoutes = ShopController(shopRoutesPrefix).createRoutes(

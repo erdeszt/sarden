@@ -33,7 +33,7 @@ class AuthUseCase extends AnyFunSpec {
       val vertx = Vertx.vertx()
       val testContext = new VertxTestContext()
       val services = Services.create()
-      val appRouter = AppRouter(vertx, services)
+      val appRouter = AppRouter(vertx, services, AppConfig("test", WebConfig(Port(port).get)))
       val sessionCookieValueRegex =
         "vertx-web.session=([^;]+)".r
 
@@ -111,7 +111,7 @@ class AuthUseCase extends AnyFunSpec {
           .request(HttpMethod.POST, port, "localhost", "/user/signup")
           .formHeader()
           .send(
-            "email=ok@ok&password=12345678&repeat_password=12345678",
+            "email=ok@ok&password=12345678&repeat_password=12345678&invitation=1234",
           )
         _ <- testContext.assert(
           signupSuccessResponse.statusCode() == 302,

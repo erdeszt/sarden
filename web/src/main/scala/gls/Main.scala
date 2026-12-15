@@ -14,17 +14,18 @@ object Main {
 
   def mainC(args: Array[String]): Unit = {
     import org.virtuslab.yaml.*
-    val plants = gls.domain.plant.readPlantDB()
+    val plantService = gls.domain.plant.LivePlantService()
+    val plants = plantService.getPlants()
 
     println(
-      plants.values
+      plants
         .filter(_.properties.get("function").exists(_.contains("food")))
         .map(_.names.english)
         .toList
         .sorted
         .mkString("\n"),
     )
-    println(s"Number of plants: ${plants.size}")
+    println(s"Number of plants: ${plants.length}")
 //    println(plants.asYaml)
   }
 

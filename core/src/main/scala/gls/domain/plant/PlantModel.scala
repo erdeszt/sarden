@@ -5,6 +5,7 @@ import upickle.default.*
 
 import gls.domain.*
 
+// TODO: Use dtos instead of deriving codecs here
 case class Names(
     english: String,
     hungarian: String,

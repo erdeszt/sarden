@@ -31,6 +31,7 @@ class AppVerticle(config: AppConfig) extends VerticleBase {
             PlainPassword("devdevdev"),
           )
           val userCtx = UserCtx[UserRole.Basic](user.id)
+          services.user.setOwnAddress(Address(City("BigCity"), StreetAddress("Street #1")))(using userCtx)
           services.shop.addToCart(
             services.shop.listProducts(ProductQuery.empty()).items.head.id,
             Quantity(2),

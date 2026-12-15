@@ -1,5 +1,7 @@
 package gls.controllers
 
+import scala.language.experimental.saferExceptions
+
 import com.github.f4b6a3.ulid.Ulid
 import io.vertx.core.Vertx
 import io.vertx.ext.web.Router
@@ -138,9 +140,25 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         val cart = shopService.getCart()
 
         if (cart.items.isEmpty) {
+          // TODO: Error flash
           redirect(subRoute("products"))
         } else {
-          ???
+          me.address match {
+            case None =>
+              // TODO: Error flash
+              redirect(subRoute("products"))
+            case Some(address) =>
+              try {
+                shopService.checkout(address)
+
+                // TODO: Flash success
+                redirect(subRoute("products"))
+              } catch {
+                case _: EmptyCartError =>
+                  // TODO: Flash error
+                  redirect(subRoute("products"))
+              }
+          }
         }
       }
       .build()

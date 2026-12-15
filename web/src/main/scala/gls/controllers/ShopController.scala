@@ -7,13 +7,14 @@ import io.vertx.ext.web.handler.BodyHandler
 
 import gls.*
 import gls.domain.shop.*
-import gls.domain.user.UserRole
+import gls.domain.user.{UserRole, UserService}
 
 class ShopController(private val routePrefix: String) extends BaseController(routePrefix) {
 
   def createRoutes(
       vertx: Vertx,
       templates: Templates,
+      userService: UserService,
       shopService: ShopService,
       auth: SessionAuthManager,
   ): Router = {
@@ -84,14 +85,11 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
     auth
       .route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
         val cart = shopService.getCart()
-        val items = cart.items.map { item =>
-          CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
-        }.toArray
 
         respond(
           templates.render(
             "shop/cart",
-            LayoutVM.create(CartVM(items, items.map(_.itemPrice).sum)),
+            LayoutVM.create(CartVM.fromCart(cart)),
           ),
         )
       }
@@ -111,6 +109,38 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
           case _: Exception =>
             // TODO: Flash error
             redirect(subRoute("cart"))
+        }
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.get("/checkout")) { (context, _) ?=>
+        val me = userService.getSelf
+        val cart = shopService.getCart()
+
+        if (cart.items.isEmpty) {
+          // TODO: Flash error
+          redirect(subRoute("products"))
+        } else {
+          respond(
+            templates.render(
+              "shop/checkout",
+              LayoutVM.create(CheckoutVM(CartVM.fromCart(cart), AddressVM.fromAddress(me.address), me.address.nonEmpty)),
+            ),
+          )
+        }
+      }
+      .build()
+
+    auth
+      .route[UserRole.Basic](_.post("/checkout")) { (context, _) ?=>
+        val me = userService.getSelf
+        val cart = shopService.getCart()
+
+        if (cart.items.isEmpty) {
+          redirect(subRoute("products"))
+        } else {
+          ???
         }
       }
       .build()
@@ -160,5 +190,16 @@ case class ProductVM(
 )
 case class CategoryVM(name: String, total: Int)
 case class ProductsVM(products: Array[ProductVM], categories: Array[CategoryVM])
-case class CartVM(items: Array[CartItemVM], totalPrice: Int)
 case class CartItemVM(product: ProductVM, quantity: Int, itemPrice: Int)
+case class CheckoutVM(cart: CartVM, address: AddressVM, addressFilled: Boolean)
+case class CartVM(items: Array[CartItemVM], totalPrice: Int)
+
+object CartVM {
+  def fromCart(cart: Cart): CartVM = {
+    val items = cart.items.map { item =>
+      CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
+    }.toArray
+
+    CartVM(items, items.map(_.itemPrice).sum)
+  }
+}

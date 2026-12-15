@@ -1,22 +1,21 @@
+# --== V1 Release roadmap ==--
+
 * Functionality:
-    * Real repo
-        * Migration(?)
-        * TX
-    * User
-        * Additional info field for address
     * Shop:
-        * Remove from cart
         * Checkout
         * View orders
         * Cancel order
     * Admin:
         * Add product
+            * Based on plants(?)
         * Manage orders
             * List
             * Update status
                 * In packaging/delivery
                 * Delivered
         * View users
+    * User
+        * Additional info field for address
 
 * UX:
     * i18n
@@ -24,6 +23,18 @@
     * Nice error messages on login/signup form
     * Hamburger menu fix
     * Flash error messages globally
+    * Use the proper cart template
+    * Opening page
+        * Recommend products
+        * Blog post about shop
+    * Footer
+
+* Tech debt:
+    * Code todos
+    * No shop service tests
+    * Real repo
+        * Migration(?)
+        * TX
 
 * Infrastructure:
     * CI on github actions
@@ -31,21 +42,22 @@
         * test
         * package
     * Deploy
+        * Hosting
+        * Domain
+        * Semiautomated deploy
+            * manual trigger, automatic process
 
-* Tech debt:
-    * Code todos
-    * No shop service tests
+# --== V2 ideas ==--
 
-* V2:
-    * htmx ui for:
-        * add remove products to cart
-        * change password
-        * change address
-    * Favorite products
-    * Subscribe to newsletter
-    * Promotions
-    * Recommended pairs
-    * Content
-        * About us
-        * Pictures
-        * Blog
+* htmx ui for:
+    * add remove products to cart
+    * change password
+    * change address
+* Favorite products
+* Subscribe to newsletter
+* Promotions
+* Recommended pairs
+* Content
+    * About us
+    * Pictures
+    * Blog

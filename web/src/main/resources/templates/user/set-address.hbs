@@ -19,11 +19,13 @@
             <form action="/user/set-address" method="POST" class="grid">
                 <div class="field">
                     <label for="city">City:</label>
-                    <input type="text" id="city" name="city" class="input" required placeholder="BigCity">
+                    <input type="text" id="city" name="city" class="input" value="{{data.address.city}}" required
+                           placeholder="BigCity">
                 </div>
                 <div class="field">
                     <label for="street_address">Street and address:</label>
-                    <input type="text" id="street_address" name="street_address" class="input" required
+                    <input type="text" id="street_address" name="street_address" value="{{data.address.streetAddress}}"
+                           class="input" required
                            placeholder="MainStreet 1">
                 </div>
                 <button type="submit" class="btn btn--ochre">Update address</button>

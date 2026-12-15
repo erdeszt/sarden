@@ -1,0 +1,107 @@
+{{#partial "content"}}
+
+    <main class="wrap section--tight">
+
+        <nav class="label" aria-label="Breadcrumb" style="margin-bottom:var(--s-4)">
+            <a href="/shop/products">Shop</a> / <span>Checkout</span>
+        </nav>
+
+        <div data-cart-filled>
+            <div class="grid"
+                 style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--s-6);align-items:start">
+
+                <aside style="background:var(--paper);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-3);position:sticky;top:90px">
+                    <h2 style="font-size:var(--text-md)">Order summary</h2>
+                    {{#each data.cart.items}}
+                        <div class="totalrow">
+                            <span>
+                                <a href="/shop/product/{{product.id}}">{{product.name}}</a> ({{quantity}}
+                                × {{product.formattedPrice}})
+                            </span>
+                            <span class="num" data-cart-subtotal>{{itemPrice}}
+                                <form method="post" action="/shop/cart/remove/{{product.id}}"
+                                      style="display: inline;">
+                                    <button type="submit" class="btn btn--icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round">
+                                            <path d="M5 7.5H19L18 21H6L5 7.5Z" stroke="#000000"
+                                                  stroke-linejoin="round"/>
+                                            <path d="M15.5 9.5L15 19" stroke="#000000" stroke-linecap="round"
+                                                  stroke-linejoin="round"/>
+                                            <path d="M12 9.5V19" stroke="#000000" stroke-linecap="round"
+                                                  stroke-linejoin="round"/>
+                                            <path d="M8.5 9.5L9 19" stroke="#000000" stroke-linecap="round"
+                                                  stroke-linejoin="round"/>
+                                            <path d="M16 5H19C20.1046 5 21 5.89543 21 7V7.5H3V7C3 5.89543 3.89543 5 5 5H8M16 5L15 3H9L8 5M16 5H8"
+                                                  stroke="#000000" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </span>
+                        </div>
+                    {{/each}}
+
+                    <div class="totalrow">
+                        <span>Delivery</span><span class="num" data-cart-delivery>Free</span>
+                    </div>
+
+                    <!--                        <p class="label">Free over £40 — dispatched Tuesday to Friday</p>-->
+
+                    <div class="totalrow totalrow--grand">
+                        <span>Total</span><span class="num" data-cart-total>{{data.totalPrice}}</span>
+                    </div>
+
+                    <!--                        <form class="newsletter" style="margin-top:var(--s-2)"-->
+                    <!--                              data-demo-form="Promo codes are a demo in this template">-->
+                    <!--                            <label class="sr-only" for="promo">Promo code</label>-->
+                    <!--                            <input class="input" id="promo" type="text" placeholder="Promo code"/>-->
+                    <!--                            <button class="btn btn--ghost" type="submit">Apply</button>-->
+                    <!--                        </form>-->
+
+                    {{#if data.addressFilled}}
+                        <form action="/shop/checkout" method="POST">
+                            <button class="btn btn--primary btn--block" type="submit">
+                                Confirm order
+                            </button>
+                        </form>
+                    {{else}}
+                        <button class="btn btn--primary btn--block" type="button" disabled>
+                            Provide address to confirm order
+                        </button>
+                    {{/if}}
+                    <p class="label" style="text-align:center">
+                        <a class="tlink" href="/shop/products">← Continue shopping</a>
+                    </p>
+                </aside>
+
+                <aside style="background:var(--paper);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s-5);display:grid;gap:var(--s-3);position:sticky;top:90px">
+                    <h2 style="font-size:var(--text-md)">Address</h2>
+
+                    {{#if data.addressFilled}}
+                        <div class="totalrow">
+                            <span>City:</span>
+                            <span class="address" data-cart-subtotal>{{data.address.city}}</span>
+                        </div>
+
+                        <div class="totalrow">
+                            <span>Street and address:</span>
+                            <span class="address" data-cart-subtotal>{{data.address.streetAddress}}</span>
+                        </div>
+                    {{else}}
+                        <div class="totalrow">
+                            Address is missing!
+                            <a class="btn btn--primary" href="/user/set-address">Set address</a>
+                        </div>
+                    {{/if}}
+
+                </aside>
+
+            </div>
+        </div>
+
+    </main>
+
+{{/partial}}
+
+{{>layout layoutData }}

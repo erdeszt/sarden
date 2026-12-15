@@ -1,15 +1,17 @@
 package gls
 
+import scala.reflect.ClassTag
+
 import com.github.f4b6a3.ulid.Ulid
-import gls.domain.shop.ShopService
-import gls.domain.user.{UserCtx, UserId, UserRole, UserService}
 import io.vertx.core.Handler
 import io.vertx.ext.web.{Route, Router, RoutingContext}
 import org.slf4j.LoggerFactory
 
-import scala.reflect.ClassTag
+import gls.domain.shop.ShopService
+import gls.domain.user.{Email, UserCtx, UserId, UserRole, UserService}
 
 class SessionAuthManager(
+    config: AppConfig,
     userService: UserService,
     shopService: ShopService,
     loginRoute: String,
@@ -32,13 +34,23 @@ class SessionAuthManager(
   def route[Role <: UserRole: ClassTag](routeBuilder: Router => Route)(
       routeHandler: (RoutingContext, UserWebCtx[Role]) ?=> Unit,
   )(using router: Router): Route = {
-    routeBuilder(router).handler { context =>
+    routeBuilder(router).handler { implicit context =>
       val sessionUserId = Option(context.session().get[Ulid](userIdSessionTag))
 
       sessionUserId match {
         case None =>
-          context.redirect(loginRoute)
-          ()
+          if (config.env == "dev") {
+            val user = userService.getByCredentials(Email("dev@dev").get, PlainPassword("devdevdev")).get
+            val userCtx = UserCtx[UserRole.Basic](user.id)
+            val cart = shopService.getCart()(using userCtx)
+
+            login(user.id)
+
+            routeHandler(using context, UserWebCtx[Role](user.id, cart.items.length))
+          } else {
+            context.redirect(loginRoute)
+            ()
+          }
         case Some(userId) =>
           val userCtx = UserCtx[UserRole.Basic](UserId(userId))
           val user = userService.getSelf(using userCtx)

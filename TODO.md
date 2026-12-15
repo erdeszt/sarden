@@ -2,7 +2,6 @@
 
 Priority:
 
-* flash messages
 * real repo
     * migrations
 * i18n
@@ -41,7 +40,6 @@ Roadmap:
     * Finish template work
     * Nice error messages on login/signup form
     * Hamburger menu fix
-    * Flash error messages globally
     * Use the proper cart template
     * Opening page
         * Recommend products

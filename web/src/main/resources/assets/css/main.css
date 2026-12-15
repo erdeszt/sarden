@@ -13,3 +13,28 @@
     letter-spacing: -0.01em;
     text-align: right;
 }
+
+.band-flash {
+    padding: 15px;
+    margin: 10px;
+}
+
+.flash-success {
+    background-color: #77ab86;
+}
+
+.flash-error {
+    background-color: #ff6c48;
+}
+
+.flash-warning {
+    background-color: #d6d66d;
+}
+
+.flash-info {
+    background-color: #80bfff;
+}
+
+.wrap-flash {
+    padding-bottom: 10px;
+}

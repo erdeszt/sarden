@@ -8,6 +8,7 @@ import io.vertx.ext.web.Router
 import io.vertx.ext.web.handler.BodyHandler
 
 import gls.*
+import gls.controllers.FlashType.Error
 import gls.domain.shop.*
 import gls.domain.user.{UserRole, UserService}
 
@@ -50,7 +51,9 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
           val productId = ProductId(Ulid.from(rawProductId))
 
           shopService.getProductById(productId) match {
-            case None          => redirect(subRoute("products"))
+            case None =>
+              putFlash(FlashType.Error(), "Product not found")
+              redirect(subRoute("products"))
             case Some(product) =>
               respond(
                 templates.render(
@@ -60,7 +63,9 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
               )
           }
         } catch {
-          case _: Exception => redirect(subRoute("products"))
+          case _: Exception =>
+            putFlash(FlashType.Error(), "Invalid product id")
+            redirect(subRoute("products"))
         }
       }
       .build()
@@ -77,9 +82,13 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.addToCart(productId, quantity)
 
+          putFlash(FlashType.Success(), "Product added to cart")
+
           redirect(subRoute(s"product/${productId.unwrap.toString}"))
         } catch {
-          case _: Exception => redirect(subRoute("products"))
+          case _: Exception =>
+            putFlash(FlashType.Error(), "Invalid product id")
+            redirect(subRoute("products"))
         }
       }
       .build()
@@ -106,10 +115,12 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.removeFromCart(productId)
 
+          putFlash(FlashType.Success(), "Product removed from cart")
+
           redirect(subRoute("cart"))
         } catch {
           case _: Exception =>
-            // TODO: Flash error
+            putFlash(FlashType.Error(), "Invalid product id")
             redirect(subRoute("cart"))
         }
       }
@@ -121,7 +132,7 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         val cart = shopService.getCart()
 
         if (cart.items.isEmpty) {
-          // TODO: Flash error
+          putFlash(FlashType.Error(), "Empty cart")
           redirect(subRoute("products"))
         } else {
           respond(
@@ -140,22 +151,22 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         val cart = shopService.getCart()
 
         if (cart.items.isEmpty) {
-          // TODO: Error flash
+          putFlash(FlashType.Error(), "Empty cart")
           redirect(subRoute("products"))
         } else {
           me.address match {
             case None =>
-              // TODO: Error flash
+              putFlash(FlashType.Error(), "No address")
               redirect(subRoute("products"))
             case Some(address) =>
               try {
                 shopService.checkout(address)
 
-                // TODO: Flash success
+                putFlash(FlashType.Success(), "Order confirmed")
                 redirect(subRoute("products"))
               } catch {
                 case _: EmptyCartError =>
-                  // TODO: Flash error
+                  putFlash(FlashType.Error(), "Empty cart")
                   redirect(subRoute("products"))
               }
           }

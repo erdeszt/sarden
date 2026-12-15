@@ -63,6 +63,7 @@ class LiveShopService(
   override def addToCart(productId: ProductId, quantity: Quantity)(using
       ctx: UserCtx[UserRole.Basic],
   ): Unit = {
+    // TODO: Checked exception for bad product id
     val product = getProductById(productId).getOrElse(throw NoProductForCartItemError(ctx.userId, productId))
     val cart = repo.getCart(ctx.userId)
 

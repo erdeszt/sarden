@@ -91,6 +91,15 @@
     </div>
 </header>
 
+
+{{#if flashMessage}}
+    <main class="wrap section--tight wrap-flash">
+        <article class="band band-flash {{flashType}}">
+            <h3>{{flashMessage}}</h3>
+        </article>
+    </main>
+{{/if}}
+
 {{#block "content"}}
 {{/block}}
 

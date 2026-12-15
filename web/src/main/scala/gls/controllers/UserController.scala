@@ -38,8 +38,8 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         val errorResponse = (message: String) => {
           respond(
             templates.render(
-              "user/login", 
-              LayoutVM.createPublic(LoginVM(Array(message)))
+              "user/login",
+              LayoutVM.createPublic(LoginVM(Array(message))),
             ),
             statusCode = 400,
           )
@@ -59,7 +59,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
                 errorResponse("Invalid credentials")
               case Some(loggedInUser) =>
                 auth.login(loggedInUser.id)
-                redirect(route("me"))
+                redirect(subRoute("me"))
             }
         }
       }
@@ -68,7 +68,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
     auth
       .route(_.get("/logout")) { (_, _) ?=>
         auth.logout()
-        redirect(route("login"))
+        redirect(subRoute("login"))
       }
       .build()
 
@@ -90,7 +90,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         val invitation = context.request().getFormAttribute("invitation")
         val rawPassword = context.request().getFormAttribute("password")
         val rawRepeatPassword =
-          context.request().getFormAttribute("repeat_password") 
+          context.request().getFormAttribute("repeat_password")
         val errorResponse = (message: String) => {
           respond(
             templates.render(
@@ -117,10 +117,10 @@ class UserController(private val routePrefix: String) extends BaseController(rou
 
                 auth.login(user.id)
 
-                redirect(route("me"))
+                redirect(subRoute("me"))
               } catch {
                 case _: EmailFormatError =>
-                  errorResponse( "Email format invalid")
+                  errorResponse("Email format invalid")
                 case _: WeakPasswordError =>
                   errorResponse("Password is too weak")
                 case _: InvalidInvitationError =>
@@ -183,7 +183,6 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           )
         }
 
-
         if (rawCity == null || rawCity.trim.isEmpty) {
           errorResponse("City is empty")
         } else if (rawStreetAddress == null || rawStreetAddress.trim.isEmpty) {
@@ -191,7 +190,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         } else {
           userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
 
-          redirect(route("me"))
+          redirect(subRoute("me"))
         }
       }
       .build()
@@ -206,7 +205,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         )
       }
       .build()
-    
+
     auth
       .route[UserRole.Basic](_.post("/change-password").handler(BodyHandler.create())) { (context, userCtx) ?=>
         val currentPassword = context.request().getFormAttribute("current_password")
@@ -225,14 +224,14 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         if (rawPassword == null || rawPassword.trim.isEmpty) {
           errorResponse("New password is empty")
         } else if (rawPassword != rawRepeatPassword) {
-          errorResponse( "Passwords don't match")
+          errorResponse("Passwords don't match")
         } else if (currentPassword == null || currentPassword.trim.isEmpty) {
           errorResponse("Current password is empty")
         } else {
           try {
             userService.setOwnPassword(PlainPassword(currentPassword), PlainPassword(rawPassword))
-            
-            redirect(route("me"))
+
+            redirect(subRoute("me"))
           } catch {
             case _: WeakPasswordError =>
               errorResponse("Password is weak")

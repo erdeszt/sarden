@@ -1,21 +1,13 @@
-package gls.controllers
-
-import scala.reflect.ClassTag
+package gls
 
 import com.github.f4b6a3.ulid.Ulid
+import gls.domain.shop.ShopService
+import gls.domain.user.{UserCtx, UserId, UserRole, UserService}
 import io.vertx.core.Handler
-import io.vertx.ext.web.Route
 import io.vertx.ext.web.{Route, Router, RoutingContext}
 import org.slf4j.LoggerFactory
 
-import gls.domain.shop.ShopService
-import gls.domain.user.{UserCtx, UserId, UserRole, UserService}
-
-case class UserWebCtx[Role <: UserRole](userId: UserId, cartItemCount: Int)
-
-given webToUser[Role <: UserRole](using webCtx: UserWebCtx[Role]): UserCtx[Role] = UserCtx[Role](webCtx.userId)
-
-extension (route: Route) def build(): Unit = {}
+import scala.reflect.ClassTag
 
 class SessionAuthManager(
     userService: UserService,
@@ -99,54 +91,3 @@ class SessionAuthManager(
   }
 
 }
-
-trait BaseController(private val routePrefix: String) {
-
-  def route(path: String): String = {
-    s"${routePrefix}/${path}"
-  }
-
-  def respond(body: String, statusCode: Int = 200)(using
-      context: RoutingContext,
-  ): Unit = {
-    context.response().setStatusCode(statusCode)
-    context.end(body)
-    ()
-  }
-
-  def redirect(target: String, statusCode: Int = 302)(using
-      context: RoutingContext,
-  ): Unit = {
-    context.response().setStatusCode(statusCode)
-    context.redirect(target)
-    ()
-  }
-
-}
-
-case class LayoutVM[ViewData](layoutData: LayoutDataVM, data: ViewData)
-
-object LayoutVM {
-  def create()(using webCtx: UserWebCtx[?]): LayoutVM[EmptyViewData] = {
-    create(EmptyViewData())
-  }
-  def createPublic()(using webCtx: Option[UserWebCtx[?]]): LayoutVM[EmptyViewData] = {
-    createPublic(EmptyViewData())
-  }
-  def create[ViewData](viewData: ViewData)(using webCtx: UserWebCtx[?]): LayoutVM[ViewData] = {
-    LayoutVM(LayoutDataVM(webCtx.cartItemCount), viewData)
-  }
-  def createPublic[ViewData](viewData: ViewData)(using webCtx: Option[UserWebCtx[?]]): LayoutVM[ViewData] = {
-    val cartItemCount = webCtx match {
-      case None      => 0
-      case Some(ctx) => ctx.cartItemCount
-    }
-    LayoutVM(LayoutDataVM(cartItemCount), viewData)
-  }
-}
-
-case class LayoutDataVM(
-    cartItemCount: Int,
-)
-
-case class EmptyViewData()

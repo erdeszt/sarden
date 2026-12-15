@@ -3,9 +3,9 @@ package gls.controllers
 import io.vertx.core.Vertx
 import io.vertx.ext.web.Router
 
-import gls.Templates
+import gls.*
 
-object LandingController extends BaseController("/") {
+object LandingController extends BaseController("") {
 
   def createRoutes(vertx: Vertx, templates: Templates, auth: SessionAuthManager): Router = {
     given router: Router = Router.router(vertx)

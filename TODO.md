@@ -34,7 +34,6 @@
 
 * Tech debt:
     * Code todos
-    * gls.controllers.Util is messy
 
 * V2:
     * htmx ui for:

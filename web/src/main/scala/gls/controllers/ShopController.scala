@@ -5,7 +5,7 @@ import io.vertx.core.Vertx
 import io.vertx.ext.web.Router
 import io.vertx.ext.web.handler.BodyHandler
 
-import gls.Templates
+import gls.*
 import gls.domain.shop.*
 import gls.domain.user.UserRole
 
@@ -47,7 +47,7 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
           val productId = ProductId(Ulid.from(rawProductId))
 
           shopService.getProductById(productId) match {
-            case None          => redirect(route("products"))
+            case None          => redirect(subRoute("products"))
             case Some(product) =>
               respond(
                 templates.render(
@@ -57,7 +57,7 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
               )
           }
         } catch {
-          case _: Exception => redirect(route("products"))
+          case _: Exception => redirect(subRoute("products"))
         }
       }
       .build()
@@ -74,26 +74,28 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.addToCart(productId, quantity)
 
-          redirect(route(s"product/${productId.unwrap.toString}"))
+          redirect(subRoute(s"product/${productId.unwrap.toString}"))
         } catch {
-          case _: Exception => redirect(route("products"))
+          case _: Exception => redirect(subRoute("products"))
         }
       }
       .build()
 
-    auth.route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
-      val cart = shopService.getCart()
-      val items = cart.items.map { item =>
-        CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
-      }.toArray
+    auth
+      .route[UserRole.Basic](_.get("/cart")) { (_, _) ?=>
+        val cart = shopService.getCart()
+        val items = cart.items.map { item =>
+          CartItemVM(item.product.toVM(), item.quantity.unwrap, item.product.price.unwrap * item.quantity.unwrap)
+        }.toArray
 
-      respond(
-        templates.render(
-          "shop/cart",
-          LayoutVM.create(CartVM(items, items.map(_.itemPrice).sum)),
-        ),
-      )
-    }.build()
+        respond(
+          templates.render(
+            "shop/cart",
+            LayoutVM.create(CartVM(items, items.map(_.itemPrice).sum)),
+          ),
+        )
+      }
+      .build()
 
     router
   }

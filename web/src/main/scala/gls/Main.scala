@@ -1,7 +1,5 @@
 package gls
 
-import java.nio.file.{Files, Paths}
-
 import io.vertx.core.*
 import org.slf4j.LoggerFactory
 import pureconfig.ConfigSource

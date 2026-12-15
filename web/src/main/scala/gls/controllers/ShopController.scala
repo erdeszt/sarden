@@ -29,13 +29,11 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         respond(
           templates.render(
             "shop/products",
-            LayoutVM.createPublic(
-              ProductsVM(
-                products.items.map(_.toVM()).toArray,
-                products.statistics.totalByCategory.map { (category, total) =>
-                  CategoryVM(category.toString, total)
-                }.toArray,
-              ),
+            ProductsVM(
+              products.items.map(_.toVM()).toArray,
+              products.statistics.totalByCategory.map { (category, total) =>
+                CategoryVM(category.toString, total)
+              }.toArray,
             ),
           ),
         )
@@ -51,28 +49,28 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.getProductById(productId) match {
             case None =>
-              putFlash(FlashType.Error(), "Product not found")
+              context.putFlash(FlashType.Error(), "Product not found")
               redirect(subRoute("products"))
             case Some(product) =>
               respond(
                 templates.render(
                   "shop/product",
-                  LayoutVM.createPublic(product.toVM()),
+                  product.toVM(),
                 ),
               )
           }
         } catch {
           case _: Exception =>
-            putFlash(FlashType.Error(), "Invalid product id")
+            context.putFlash(FlashType.Error(), "Invalid product id")
             redirect(subRoute("products"))
         }
       }
       .build()
 
     auth
-      .route[UserRole.Basic](_.post("/cart").handler(BodyHandler.create())) { (routingCtx, _) ?=>
-        val rawProductId = routingCtx.request().getFormAttribute("productId")
-        val rawQuantity = routingCtx.request().getFormAttribute("quantity")
+      .route[UserRole.Basic](_.post("/cart").handler(BodyHandler.create())) { (context, _) ?=>
+        val rawProductId = context.request().getFormAttribute("productId")
+        val rawQuantity = context.request().getFormAttribute("quantity")
 
         // TODO: Nicer error handling
         try {
@@ -81,12 +79,12 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.addToCart(productId, quantity)
 
-          putFlash(FlashType.Success(), "Product added to cart")
+          context.putFlash(FlashType.Success(), "Product added to cart")
 
           redirect(subRoute(s"product/${productId.unwrap.toString}"))
         } catch {
           case _: Exception =>
-            putFlash(FlashType.Error(), "Invalid product id")
+            context.putFlash(FlashType.Error(), "Invalid product id")
             redirect(subRoute("products"))
         }
       }
@@ -99,7 +97,7 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         respond(
           templates.render(
             "shop/cart",
-            LayoutVM.create(CartVM.fromCart(cart)),
+            CartVM.fromCart(cart),
           ),
         )
       }
@@ -114,12 +112,12 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
 
           shopService.removeFromCart(productId)
 
-          putFlash(FlashType.Success(), "Product removed from cart")
+          context.putFlash(FlashType.Success(), "Product removed from cart")
 
           redirect(subRoute("cart"))
         } catch {
           case _: Exception =>
-            putFlash(FlashType.Error(), "Invalid product id")
+            context.putFlash(FlashType.Error(), "Invalid product id")
             redirect(subRoute("cart"))
         }
       }
@@ -131,13 +129,13 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         val cart = shopService.getCart()
 
         if (cart.items.isEmpty) {
-          putFlash(FlashType.Error(), "Empty cart")
+          context.putFlash(FlashType.Error(), "Empty cart")
           redirect(subRoute("products"))
         } else {
           respond(
             templates.render(
               "shop/checkout",
-              LayoutVM.create(CheckoutVM(CartVM.fromCart(cart), AddressVM.fromAddress(me.address), me.address.nonEmpty)),
+              CheckoutVM(CartVM.fromCart(cart), AddressVM.fromAddress(me.address), me.address.nonEmpty),
             ),
           )
         }
@@ -150,22 +148,22 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
         val cart = shopService.getCart()
 
         if (cart.items.isEmpty) {
-          putFlash(FlashType.Error(), "Empty cart")
+          context.putFlash(FlashType.Error(), "Empty cart")
           redirect(subRoute("products"))
         } else {
           me.address match {
             case None =>
-              putFlash(FlashType.Error(), "No address")
+              context.putFlash(FlashType.Error(), "No address")
               redirect(subRoute("products"))
             case Some(address) =>
               try {
                 shopService.checkout(address)
 
-                putFlash(FlashType.Success(), "Order confirmed")
+                context.putFlash(FlashType.Success(), "Order confirmed")
                 redirect(subRoute("products"))
               } catch {
                 case _: EmptyCartError =>
-                  putFlash(FlashType.Error(), "Empty cart")
+                  context.putFlash(FlashType.Error(), "Empty cart")
                   redirect(subRoute("products"))
               }
           }

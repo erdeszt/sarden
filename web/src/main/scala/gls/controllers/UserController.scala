@@ -27,7 +27,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
 
     auth
       .routePublic(_.get("/login").handler(auth.loggedInRedirectHandler)) { (context, _) ?=>
-        respond(templates.render("user/login", LayoutVM.createPublic()))
+        respond(templates.render("user/login", LayoutVM.create()))
       }
       .build()
 
@@ -44,7 +44,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/login",
-              LayoutVM.createPublic(LoginVM(Array(message))),
+              LayoutVM.create(LoginVM(Array(message))),
             ),
             statusCode = 400,
           )
@@ -79,7 +79,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
 
     auth
       .routePublic(_.get("/signup").handler(auth.loggedInRedirectHandler)) { (context, _) ?=>
-        respond(templates.render("user/signup", LayoutVM.createPublic()))
+        respond(templates.render("user/signup", LayoutVM.create()))
       }
       .build()
 
@@ -100,7 +100,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           respond(
             templates.render(
               "user/signup",
-              LayoutVM.createPublic(SignupVM(Array(message))),
+              LayoutVM.create(SignupVM(Array(message))),
             ),
             statusCode = 400,
           )
@@ -195,7 +195,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
         } else {
           userService.setOwnAddress(Address(City(rawCity.trim), StreetAddress(rawStreetAddress.trim)))
 
-          putFlash(FlashType.Success(), "Address updated")
+          context.putFlash(FlashType.Success(), "Address updated")
 
           redirect(subRoute("me"))
         }
@@ -238,7 +238,7 @@ class UserController(private val routePrefix: String) extends BaseController(rou
           try {
             userService.setOwnPassword(PlainPassword(currentPassword), PlainPassword(rawPassword))
 
-            putFlash(FlashType.Success(), "Password updated")
+            context.putFlash(FlashType.Success(), "Password updated")
 
             redirect(subRoute("me"))
           } catch {

@@ -12,7 +12,7 @@ object LandingController extends BaseController("") {
 
     auth
       .routePublic(_.get("/")) { (routingCtx, webCtx) ?=>
-        respond(templates.render("index", LayoutVM.createPublic()))
+        respond(templates.render("index"))
       }
       .build()
 

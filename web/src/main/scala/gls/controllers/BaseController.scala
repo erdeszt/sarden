@@ -1,25 +1,8 @@
 package gls.controllers
 
 import io.vertx.ext.web.{Route, RoutingContext}
-
-import gls.UserWebCtx
+import gls.{FlashType, UserWebCtx}
 import gls.domain.user.{UserCtx, UserRole}
-
-enum FlashType {
-  case Error()
-  case Warning()
-  case Info()
-  case Success()
-
-  def slug: String = {
-    this match {
-      case Error()   => "flash-error"
-      case Warning() => "flash-warning"
-      case Info()    => "flash-info"
-      case Success() => "flash-success"
-    }
-  }
-}
 
 trait BaseController(private val routePrefix: String) {
 
@@ -27,6 +10,7 @@ trait BaseController(private val routePrefix: String) {
   extension (route: Route) def build(): Unit = {}
 
   given webToUser[Role <: UserRole](using webCtx: UserWebCtx[Role]): UserCtx[Role] = UserCtx[Role](webCtx.userId)
+  given contextToOptional[Role <: UserRole](using webCtx: UserWebCtx[Role]): Option[UserWebCtx[Role]] = Some(webCtx)
 
   def subRoute(path: String): String = {
     s"${routePrefix}/${path}"

@@ -97,6 +97,24 @@ class ShopController(private val routePrefix: String) extends BaseController(rou
       }
       .build()
 
+    auth
+      .route[UserRole.Basic](_.post("/cart/remove/:productId")) { (context, _) ?=>
+        val rawProductId = context.pathParam("productId")
+
+        try {
+          val productId = ProductId(Ulid.from(rawProductId))
+
+          shopService.removeFromCart(productId)
+
+          redirect(subRoute("cart"))
+        } catch {
+          case _: Exception =>
+            // TODO: Flash error
+            redirect(subRoute("cart"))
+        }
+      }
+      .build()
+
     router
   }
 

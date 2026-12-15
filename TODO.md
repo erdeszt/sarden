@@ -34,6 +34,7 @@
 
 * Tech debt:
     * Code todos
+    * No shop service tests
 
 * V2:
     * htmx ui for:

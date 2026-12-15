@@ -16,6 +16,7 @@ trait ShopService {
       UserCtx[UserRole.Basic],
   ): Unit
   def getCart()(using UserCtx[UserRole.Basic]): Cart
+  def removeFromCart(productId: ProductId)(using UserCtx[UserRole.Basic]): Unit
 }
 
 object ShopService {
@@ -60,17 +61,15 @@ class LiveShopService(
   override def addToCart(productId: ProductId, quantity: Quantity)(using
       ctx: UserCtx[UserRole.Basic],
   ): Unit = {
-    val _ = carts.updateWith(ctx.userId) {
-      case None =>
-        Some(TrieMap(productId -> quantity))
-      case Some(userCart) =>
-        val _ = userCart.updateWith(productId) {
-          case None                   => Some(quantity)
-          case Some(originalQuantity) => Some(quantity + originalQuantity)
+    // TODO: Check if product exists
+    carts.get(ctx.userId) match {
+      case None       => carts += (ctx.userId -> TrieMap(productId -> quantity))
+      case Some(cart) =>
+        cart.get(productId) match {
+          case None                  => cart += (productId -> quantity)
+          case Some(currentQuantity) => cart.update(productId, currentQuantity + quantity)
         }
-        Some(userCart)
     }
-    ()
   }
 
   override def getCart()(using ctx: UserCtx[UserRole.Basic]): Cart = {
@@ -80,6 +79,12 @@ class LiveShopService(
         Cart(cart.map { (productId, quantity) =>
           CartItem(getProductById(productId).get, quantity)
         }.toVector)
+    }
+  }
+
+  override def removeFromCart(productId: ProductId)(using ctx: UserCtx[UserRole.Basic]): Unit = {
+    carts.get(ctx.userId).foreach { cart =>
+      cart.remove(productId)
     }
   }
 

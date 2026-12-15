@@ -88,7 +88,7 @@
                 <div style="display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:center">
                     <form action="/shop/cart" method="POST">
                         <div class="qty" data-qty>
-                            <input type="hidden" name="productId" value="{{id}}">
+                            <input type="hidden" name="productId" value="{{data.id}}">
                             <input type="number" min="1" value="1" data-qty-input aria-label="Quantity"
                                    name="quantity"/>
                         </div>

@@ -19,7 +19,7 @@ trait ShopService {
   ): Unit
   def getCart()(using UserCtx[UserRole.Basic]): Cart
   def removeFromCart(productId: ProductId)(using UserCtx[UserRole.Basic]): Unit
-  def checkout(deliveryAddress: Address)(using UserCtx[UserRole.Basic]): Unit throws EmptyCartError
+  def checkout(deliveryAddress: Address)(using UserCtx[UserRole.Basic]): Order throws EmptyCartError
   def getMyOrders()(using UserCtx[UserRole.Basic]): Vector[Order]
 }
 
@@ -95,7 +95,7 @@ class LiveShopService(
     }
   }
 
-  override def checkout(deliveryAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Unit throws EmptyCartError = {
+  override def checkout(deliveryAddress: Address)(using ctx: UserCtx[UserRole.Basic]): Order throws EmptyCartError = {
     val orderItems = carts.get(ctx.userId) match {
       case None       => Vector.empty
       case Some(cart) =>
@@ -125,7 +125,7 @@ class LiveShopService(
 
     val _ = carts.remove(ctx.userId)
 
-    ()
+    order
   }
 
   override def getMyOrders()(using userCtx: UserCtx[UserRole.Basic]): Vector[Order] = {

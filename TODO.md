@@ -2,7 +2,6 @@
 
 Priority:
 
-* shop tests
 * shop repo
 * flash messages
 * admin:
